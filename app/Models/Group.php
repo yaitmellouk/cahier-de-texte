@@ -32,4 +32,9 @@ class Group extends Model
     {
         return $this->hasMany(DiaryEntry::class);
     }
+
+    public function students()
+    {
+        return $this->hasMany(User::class, 'group_id')->where('role', 'student');
+    }
 }

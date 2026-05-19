@@ -49,9 +49,9 @@ class FieldController extends Controller
             'description' => 'nullable|string'
         ]);
 
-        $field = Field::create($validated);
+        Field::create($validated);
 
-        return $this->successResponse($field, 'Field created successfully.', 201);
+        return redirect()->route('fields.index')->with('success', 'Filière créée avec succès.');
     }
 
     /**
@@ -83,7 +83,7 @@ class FieldController extends Controller
 
         $field->update($validated);
 
-        return $this->successResponse($field, 'Field updated successfully.');
+        return redirect()->route('fields.index')->with('success', 'Filière mise à jour avec succès.');
     }
 
     /**
@@ -92,6 +92,6 @@ class FieldController extends Controller
     public function destroy(Field $field)
     {
         $field->delete();
-        return $this->successResponse(null, 'Field deleted successfully.');
+        return redirect()->route('fields.index')->with('success', 'Filière supprimée avec succès.');
     }
 }

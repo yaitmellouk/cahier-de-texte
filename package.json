@@ -21,6 +21,15 @@
         "vite": "^6.0"
     },
     "dependencies": {
-        "date-fns": "^4.1.0"
+        "@tiptap/extension-placeholder": "^3.21.0",
+        "@tiptap/react": "^3.21.0",
+        "@tiptap/starter-kit": "^3.21.0",
+        "date-fns": "^4.1.0",
+        "focus-trap-react": "^12.0.0",
+        "framer-motion": "^12.38.0",
+        "react-error-boundary": "^6.1.1",
+        "react-hot-toast": "^2.6.0",
+        "recharts": "^3.8.1",
+        "ziggy-js": "^2.6.0"
     }
 }

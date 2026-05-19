@@ -2,100 +2,76 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Show({ auth, professor }) {
+export default function Show({ auth, professor, recent_diary_entries = [], modules = [] }) {
     return (
         <AuthenticatedLayout
-            user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Professor Details
-                </h2>
+                <div className="flex items-center gap-3">
+                    <Link href="/professors" className="text-slate-400 hover:text-slate-600 transition">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="m15 19-7-7 7-7" /></svg>
+                    </Link>
+                    <h1 className="text-xl font-bold text-slate-900">Détails du professeur</h1>
+                </div>
             }
         >
-            <Head title="Professor Details" />
+            <Head title="Détails du professeur" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                        <div className="p-6">
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Professor Information</h3>
-                                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-500">Name</dt>
-                                        <dd className="mt-1 text-sm text-gray-900">{professor?.name}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-500">Email</dt>
-                                        <dd className="mt-1 text-sm text-gray-900">{professor?.email}</dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Assigned Modules</h3>
-                                <div className="mt-2">
-                                    {professor?.modules && professor.modules.length > 0 ? (
-                                        <ul className="divide-y divide-gray-200">
-                                            {professor.modules.map((module) => (
-                                                <li key={module.id} className="py-4">
-                                                    <Link
-                                                        href={`/modules/${module.id}`}
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        {module?.name} - {module?.field?.name} ({module?.level?.name})
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-gray-500">No modules assigned</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Recent Diary Entries</h3>
-                                <div className="mt-2">
-                                    {professor?.diary_entries && professor.diary_entries.length > 0 ? (
-                                        <ul className="divide-y divide-gray-200">
-                                            {professor.diary_entries.map((entry) => (
-                                                <li key={entry.id} className="py-4">
-                                                    <Link
-                                                        href={`/diary-entries/${entry.id}`}
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        {new Date(entry?.session_date).toLocaleDateString()} -
-                                                        {entry?.module?.name} ({entry?.group?.name})
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-gray-500">No diary entries yet</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {auth.user.role === 'admin' && (
-                                <div className="flex justify-end space-x-4">
-                                    <Link
-                                        href={`/professors/${professor?.id}/edit`}
-                                        className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-                                    >
-                                        Edit Professor
-                                    </Link>
-                                    <Link
-                                        href="/professors"
-                                        className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700"
-                                    >
-                                        Back to Professors
-                                    </Link>
-                                </div>
-                            )}
+            <div className="max-w-4xl mx-auto space-y-6">
+                {/* Profile card */}
+                <div className="card p-6">
+                    <div className="flex items-center gap-4 mb-6">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary-100 text-lg font-bold text-primary-700">
+                            {professor?.name?.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-semibold text-slate-900">{professor?.name}</h2>
+                            <p className="text-sm text-slate-500">{professor?.email}</p>
                         </div>
                     </div>
                 </div>
+
+                {/* Modules */}
+                <div className="card p-6">
+                    <h3 className="text-base font-semibold text-slate-900 mb-4">Modules assignés</h3>
+                    {modules.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            {modules.map((module) => (
+                                <div key={module.id} className="rounded-lg bg-primary-50 border border-primary-100 p-4">
+                                    <p className="font-semibold text-primary-800 text-sm">{module.name}</p>
+                                    <p className="text-xs text-slate-600 mt-1">{module.field?.name} ({module.level?.name})</p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-slate-500">Aucun module assigné</p>
+                    )}
+                </div>
+
+                {/* Recent diary entries */}
+                <div className="card p-6">
+                    <h3 className="text-base font-semibold text-slate-900 mb-4">Entrées récentes</h3>
+                    {recent_diary_entries.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            {recent_diary_entries.map((entry) => (
+                                <div key={entry.id} className="rounded-lg bg-surface-50 border border-surface-200 p-4">
+                                    <p className="font-semibold text-slate-800 text-sm">{new Date(entry.session_date).toLocaleDateString('fr-FR')}</p>
+                                    <p className="text-xs text-slate-600 mt-1">{entry.module?.name} ({entry.group?.name})</p>
+                                    <p className="text-xs text-slate-500 mt-2 truncate">{entry.content.slice(0, 60)}{entry.content.length > 60 ? '...' : ''}</p>
+                                    <Link href={`/diary-entries/${entry.id}`} className="text-xs text-primary-600 hover:underline font-medium mt-2 inline-block">Voir</Link>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-slate-500">Aucune entrée récente</p>
+                    )}
+                </div>
+
+                {auth.user.role === 'admin' && (
+                    <div className="flex justify-end gap-3">
+                        <Link href={`/professors/${professor?.id}/edit`} className="btn-primary">Modifier</Link>
+                        <Link href="/professors" className="btn-secondary">Retour</Link>
+                    </div>
+                )}
             </div>
         </AuthenticatedLayout>
     );

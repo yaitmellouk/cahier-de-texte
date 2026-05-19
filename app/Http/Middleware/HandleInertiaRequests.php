@@ -29,10 +29,28 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        
+        $unreadNotificationsCount = 0;
+        $unreadMessagesCount = 0;
+
+        if ($user) {
+            $unreadNotificationsCount = $user->unreadNotifications()->count();
+            
+            // Unread messages count exactly according to our structure
+            $unreadMessagesCount = \App\Models\Message::whereHas('conversation.users', function($q) use ($user) {
+                $q->where('users.id', $user->id);
+            })->where('sender_id', '!=', $user->id)
+              ->whereNull('read_at')
+              ->count();
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'unreadNotificationsCount' => $unreadNotificationsCount,
+                'unreadMessagesCount' => $unreadMessagesCount,
             ],
         ];
     }

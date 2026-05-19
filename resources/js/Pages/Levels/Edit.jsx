@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import InputField from '@/Components/Form/InputField';
-import TextArea from '@/Components/Form/TextArea';
+import InputLabel from '@/Components/InputLabel';
+import InputError from '@/Components/InputError';
 
 export default function Edit({ auth, level }) {
     const [values, setValues] = useState({
@@ -30,48 +30,52 @@ export default function Edit({ auth, level }) {
 
     return (
         <AuthenticatedLayout
-            user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Edit Level
-                </h2>
+                <div className="flex items-center gap-3">
+                    <Link href="/levels" className="text-slate-400 hover:text-slate-600 transition">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                        </svg>
+                    </Link>
+                    <h1 className="text-xl font-bold text-slate-900">Modifier le Niveau</h1>
+                </div>
             }
         >
-            <Head title="Edit Level" />
+            <Head title="Modifier le Niveau" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                        <div className="p-6">
-                            <form onSubmit={handleSubmit}>
-                                <InputField
-                                    label="Name"
-                                    name="name"
-                                    value={values.name}
-                                    onChange={handleChange}
-                                    error={errors.name}
-                                    required
-                                />
-
-                                <TextArea
-                                    label="Description"
-                                    name="description"
-                                    value={values.description}
-                                    onChange={handleChange}
-                                    error={errors.description}
-                                />
-
-                                <div className="flex items-center justify-end mt-4">
-                                    <button
-                                        type="submit"
-                                        className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-                                    >
-                                        Update Level
-                                    </button>
-                                </div>
-                            </form>
+            <div className="max-w-2xl">
+                <div className="card p-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <InputLabel htmlFor="name" value="Nom" />
+                            <input
+                                id="name"
+                                type="text"
+                                value={values.name}
+                                onChange={handleChange}
+                                className="field mt-1 w-full"
+                                required
+                            />
+                            <InputError message={errors.name} className="mt-1" />
                         </div>
-                    </div>
+
+                        <div>
+                            <InputLabel htmlFor="description" value="Description" />
+                            <textarea
+                                id="description"
+                                value={values.description}
+                                onChange={handleChange}
+                                className="field mt-1 w-full"
+                                rows="4"
+                            />
+                            <InputError message={errors.description} className="mt-1" />
+                        </div>
+
+                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-surface-200">
+                            <Link href="/levels" className="btn-secondary">Annuler</Link>
+                            <button type="submit" className="btn-primary">Mettre à jour</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </AuthenticatedLayout>

@@ -49,9 +49,9 @@ class LevelController extends Controller
             'description' => 'nullable|string'
         ]);
 
-        $level = Level::create($validated);
+        Level::create($validated);
 
-        return $this->successResponse($level, 'Level created successfully.', 201);
+        return redirect()->route('levels.index')->with('success', 'Niveau créé avec succès.');
     }
 
     /**
@@ -83,7 +83,7 @@ class LevelController extends Controller
 
         $level->update($validated);
 
-        return $this->successResponse($level, 'Level updated successfully.');
+        return redirect()->route('levels.index')->with('success', 'Niveau mis à jour avec succès.');
     }
 
     /**
@@ -92,6 +92,6 @@ class LevelController extends Controller
     public function destroy(Level $level)
     {
         $level->delete();
-        return $this->successResponse(null, 'Level deleted successfully.');
+        return redirect()->route('levels.index')->with('success', 'Niveau supprimé avec succès.');
     }
 }

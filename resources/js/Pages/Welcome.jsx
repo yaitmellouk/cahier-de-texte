@@ -15,6 +15,10 @@ export default function Welcome({ auth, laravelVersion, phpVersion }) {
     return (
         <>
             <Head title="Welcome" />
+            {/* TEMP: Link to Landing page for review */}
+            <div className="fixed top-4 left-4 z-50">
+                <Link href={route('landing')} className="bg-gradient-to-r from-indigo-500 to-pink-500 text-white px-4 py-2 rounded-lg shadow-lg font-semibold hover:from-indigo-600 hover:to-pink-600 transition">Voir la Landing Page</Link>
+            </div>
             <div className="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
                 <img
                     id="background"
@@ -52,12 +56,6 @@ export default function Welcome({ auth, laravelVersion, phpVersion }) {
                                             className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
                                         >
                                             Log in
-                                        </Link>
-                                        <Link
-                                            href={route('register')}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
-                                        >
-                                            Register
                                         </Link>
                                     </>
                                 )}

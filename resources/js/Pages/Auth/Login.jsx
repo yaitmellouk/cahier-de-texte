@@ -1,12 +1,14 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
+import { useEffect, useRef } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import GuestLayout from '@/Layouts/GuestLayout';
 
 export default function Login({ status, canResetPassword }) {
+    const emailRef = useRef(null);
+
+    useEffect(() => {
+        emailRef.current?.focus();
+    }, []);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -15,86 +17,91 @@ export default function Login({ status, canResetPassword }) {
 
     const submit = (e) => {
         e.preventDefault();
-
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        post(route('login'), { onFinish: () => reset('password') });
     };
 
     return (
         <GuestLayout>
-            <Head title="Log in" />
+            <Head title="Connexion" />
+
+            <div className="mb-8">
+                <h1 className="text-2xl font-bold text-slate-900">
+                    Connexion
+                </h1>
+                <p className="mt-2 text-sm text-slate-500">
+                    Accédez à vos devoirs, leçons, annonces et messages.
+                </p>
+            </div>
 
             {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
+                <div className="mb-6 rounded-lg border border-success-500/20 bg-success-50 px-4 py-3 text-sm font-medium text-success-700">
                     {status}
                 </div>
             )}
 
-            <form onSubmit={submit}>
+            <form onSubmit={submit} className="space-y-5">
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
+                    <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+                        Adresse e-mail
+                    </label>
+                    <input
+                        ref={emailRef}
                         id="email"
                         type="email"
                         name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
                         autoComplete="username"
-                        isFocused={true}
+                        required
+                        value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
+                        className="field"
+                        placeholder="nom@ecole.ma"
                     />
-
-                    <InputError message={errors.email} className="mt-2" />
+                    {errors.email && <p className="mt-1.5 text-xs font-medium text-danger-600">{errors.email}</p>}
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
+                <div>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-4">
+                        <label htmlFor="password" className="text-sm font-medium text-slate-700">
+                            Mot de passe
+                        </label>
+                        {canResetPassword && (
+                            <Link href={route('password.request')} className="text-xs font-semibold text-primary-600 hover:text-primary-700">
+                                Mot de passe oublié ?
+                            </Link>
+                        )}
+                    </div>
+                    <input
                         id="password"
                         type="password"
                         name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
                         autoComplete="current-password"
+                        required
+                        value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
+                        className="field"
+                        placeholder="Votre mot de passe"
                     />
-
-                    <InputError message={errors.password} className="mt-2" />
+                    {errors.password && <p className="mt-1.5 text-xs font-medium text-danger-600">{errors.password}</p>}
                 </div>
 
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData('remember', e.target.checked)
-                            }
-                        />
-                        <span className="ms-2 text-sm text-gray-600">
-                            Remember me
-                        </span>
-                    </label>
-                </div>
+                <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-slate-600">
+                    <input
+                        type="checkbox"
+                        checked={data.remember}
+                        onChange={(e) => setData('remember', e.target.checked)}
+                        className="h-4 w-4 rounded border-surface-300 text-primary-600 shadow-xs focus:ring-primary-200"
+                    />
+                    Se souvenir de moi
+                </label>
 
-                <div className="mt-4 flex items-center justify-end">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        >
-                            Forgot your password?
-                        </Link>
-                    )}
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
-                </div>
+                <button type="submit" disabled={processing} className="btn-primary w-full h-11">
+                    {processing ? 'Connexion...' : 'Se connecter'}
+                </button>
             </form>
+
+            <p className="mt-8 border-t border-surface-200 pt-5 text-sm text-slate-500">
+                Les comptes sont créés par l'administrateur de votre établissement.
+            </p>
         </GuestLayout>
     );
 }

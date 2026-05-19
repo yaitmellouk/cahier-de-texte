@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs ls:*)",
+      "Bash(python -c \":*)",
+      "Bash(python -c \"from pypdf import PdfReader; r = PdfReader\\(r''C:\\\\Users\\\\YOUSSEF\\\\Downloads\\\\cahier de charge.pdf''\\); [print\\(f''=== PAGE {i+1} ===\\\\n{p.extract_text\\(\\)}\\\\n''\\) for i, p in enumerate\\(r.pages\\)]\")",
+      "Bash(pip install:*)",
+      "Bash(php artisan:*)",
+      "Bash(npm run:*)",
+      "WebSearch",
+      "WebFetch(domain:www.index-education.com)",
+      "WebFetch(domain:www.aplim.fr)",
+      "WebFetch(domain:opendigitaleducation.gitbook.io)",
+      "WebFetch(domain:www.eco-delegues.fr)",
+      "Bash(find C:UsersYOUSSEFOneDriveBureaucahier-de-texte-LARAVELcahier-de-texte-LARAVELresourcesjsPagesDevoirs -name *.jsx)",
+      "Bash(find resources/js/Pages -name \"*.jsx\" -exec sed -i 's/^\\\\s*user={auth\\\\.user}$//' {} +)",
+      "Bash(find resources/js/Pages -name \"*.jsx\" -exec sed -i 's/rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm/rounded-lg border-2 border-brand-border px-4 py-3 text-[15px] shadow-sm transition-colors duration-200 focus:border-brand-primary focus:ring-[3px] focus:ring-brand-primary\\\\/25 focus:outline-none bg-white/g' {} +)",
+      "Bash(npx vite:*)",
+      "Bash(curl -s \"https://illustrations.popsy.co/green/taking-notes.svg\" -o public/images/hero-cahier.svg)",
+      "Bash(curl -s \"https://illustrations.popsy.co/green/studying.svg\" -o public/images/hero-studying.svg)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\YOUSSEF\\\\OneDrive\\\\Bureau\\\\cahier-de-texte-LARAVEL\\\\cahier-de-texte-LARAVEL\\\\resources\\\\js\\\\Components\" -Filter \"*.jsx\")",
+      "Bash(Select-Object Name)"
+    ]
+  }
+}

@@ -19,15 +19,20 @@ class ProfessorController extends Controller
         });
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $professors = User::where('role', 'professor')
+        $query = User::where('role', 'professor');
+        if ($request->has('type') && in_array($request->type, ['permanent', 'vacataire'])) {
+            $query->where('professor_type', $request->type);
+        }
+        $professors = $query
             ->withCount('diaryEntries')
             ->withCount('modules')
             ->get();
 
         return Inertia::render('Professors/Index', [
-            'professors' => $professors
+            'professors' => $professors,
+            'filterType' => $request->type ?? '',
         ]);
     }
 
@@ -59,15 +64,25 @@ class ProfessorController extends Controller
 
     public function show(User $professor)
     {
-        $professor->load(['modules', 'diaryEntries']);
-        
+        if ($professor->role !== 'professor') abort(404);
+
+        $professor->load(['modules.field', 'modules.level']);
+        $recent_diary_entries = $professor->diaryEntries()->with(['module', 'group'])
+            ->orderBy('session_date', 'desc')
+            ->orderBy('start_time', 'desc')
+            ->limit(5)
+            ->get();
         return Inertia::render('Professors/Show', [
-            'professor' => $professor
+            'professor' => $professor,
+            'recent_diary_entries' => $recent_diary_entries,
+            'modules' => $professor->modules,
         ]);
     }
 
     public function edit(User $professor)
     {
+        if ($professor->role !== 'professor') abort(404);
+
         return Inertia::render('Professors/Edit', [
             'professor' => $professor
         ]);
@@ -75,6 +90,7 @@ class ProfessorController extends Controller
 
     public function update(Request $request, User $professor)
     {
+        if ($professor->role !== 'professor') abort(404);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $professor->id,
@@ -98,6 +114,8 @@ class ProfessorController extends Controller
 
     public function destroy(User $professor)
     {
+        if ($professor->role !== 'professor') abort(404);
+
         $professor->delete();
 
         return redirect()->route('professors.index')

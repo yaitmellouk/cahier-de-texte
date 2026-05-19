@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InputField from '@/Components/Form/InputField';
-import SelectField from '@/Components/Form/SelectField';
 import TextArea from '@/Components/Form/TextArea';
+import SelectInput from '@/Components/SelectInput';
+import MultiSelect from '@/Components/MultiSelect';
 
 export default function Edit({ auth, module, fields, levels, professors }) {
     const [values, setValues] = useState({
@@ -11,7 +12,7 @@ export default function Edit({ auth, module, fields, levels, professors }) {
         description: module.description || '',
         field_id: module.field_id || '',
         level_id: module.level_id || '',
-        professor_ids: module.professors?.map(p => p.id) || [], 
+        professor_ids: module.professors?.map(p => p.id) || [],
     });
 
     const [errors, setErrors] = useState({});
@@ -19,7 +20,7 @@ export default function Edit({ auth, module, fields, levels, professors }) {
     const handleChange = (e) => {
         const key = e.target.id;
         const value = e.target.value;
-        
+
         if (key === 'professor_ids') {
             const selectedOptions = Array.from(e.target.selectedOptions, option => option.value);
             setValues(values => ({
@@ -59,9 +60,9 @@ export default function Edit({ auth, module, fields, levels, professors }) {
 
     return (
         <AuthenticatedLayout
-            user={auth.user}
+
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
+                <h2 className="text-xl font-bold text-slate-900">
                     Edit Module: {module.name}
                 </h2>
             }
@@ -70,7 +71,7 @@ export default function Edit({ auth, module, fields, levels, professors }) {
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div className="card">
                         <div className="p-6">
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 <InputField
@@ -92,63 +93,44 @@ export default function Edit({ auth, module, fields, levels, professors }) {
                                     error={errors.description}
                                 />
 
-                                <SelectField
-                                    label="Field"
-                                    id="field_id"
-                                    name="field_id"
-                                    value={values.field_id}
-                                    onChange={handleChange}
-                                    options={fieldOptions}
-                                    error={errors.field_id}
-                                    required
-                                />
-
-                                <SelectField
-                                    label="Level"
-                                    id="level_id"
-                                    name="level_id"
-                                    value={values.level_id}
-                                    onChange={handleChange}
-                                    options={levelOptions}
-                                    error={errors.level_id}
-                                    required
-                                />
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700">Filiere *</label>
+                                    <SelectInput
+                                        options={fieldOptions}
+                                        value={values.field_id}
+                                        onChange={(val) => setValues(v => ({ ...v, field_id: val }))}
+                                        placeholder="Selectionner une filiere"
+                                        className="mt-1"
+                                        error={errors.field_id}
+                                    />
+                                </div>
 
                                 <div>
-                                    <label htmlFor="professor_ids" className="block text-sm font-medium text-gray-700">
-                                        Professors <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        id="professor_ids"
-                                        name="professor_ids"
-                                        multiple
-                                        className={`mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md ${
-                                            errors.professor_ids ? 'border-red-500' : ''
-                                        }`}
+                                    <label className="block text-sm font-medium text-slate-700">Niveau *</label>
+                                    <SelectInput
+                                        options={levelOptions}
+                                        value={values.level_id}
+                                        onChange={(val) => setValues(v => ({ ...v, level_id: val }))}
+                                        placeholder="Selectionner un niveau"
+                                        className="mt-1"
+                                        error={errors.level_id}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700">Professeurs *</label>
+                                    <MultiSelect
+                                        options={professorOptions}
                                         value={values.professor_ids}
-                                        onChange={handleChange}
-                                        required
-                                        size={Math.min(professorOptions.length, 5)}
-                                    >
-                                        {professorOptions.map(option => (
-                                            <option key={option.value} value={option.value}>
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.professor_ids && (
-                                        <p className="mt-2 text-sm text-red-600">{errors.professor_ids}</p>
-                                    )}
-                                    <p className="mt-2 text-sm text-gray-500">
-                                        Hold Ctrl (Windows) or Command (Mac) to select multiple professors
-                                    </p>
+                                        onChange={(val) => setValues(v => ({ ...v, professor_ids: val }))}
+                                        placeholder="Selectionner les professeurs"
+                                        className="mt-1"
+                                        error={errors.professor_ids}
+                                    />
                                 </div>
 
                                 <div className="flex items-center justify-end">
-                                    <button
-                                        type="submit"
-                                        className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                    >
+                                    <button type="submit" className="btn-primary">
                                         Update Module
                                     </button>
                                 </div>

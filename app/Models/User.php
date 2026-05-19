@@ -8,6 +8,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Module;
 use App\Models\DiaryEntry;
+use App\Models\Group;
+use App\Models\DevoirCompletion;
+use App\Models\Conversation;
+use App\Models\Message;
 
 class User extends Authenticatable
 {
@@ -24,6 +28,7 @@ class User extends Authenticatable
         'password',
         'role',
         'professor_type',
+        'group_id',
     ];
 
     /**
@@ -77,11 +82,51 @@ class User extends Authenticatable
 
     /**
      * Check if the user is an admin.
-     *
-     * @return bool
      */
     public function isAdmin()
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Check if the user is a student.
+     */
+    public function isStudent()
+    {
+        return $this->role === 'student';
+    }
+
+    /**
+     * Get the group the student belongs to.
+     */
+    public function group()
+    {
+        return $this->belongsTo(Group::class);
+    }
+
+    /**
+     * Get the devoir completions for the student.
+     */
+    public function devoirCompletions()
+    {
+        return $this->hasMany(DevoirCompletion::class);
+    }
+
+    /**
+     * Get the conversations the user is a participant of.
+     */
+    public function conversations()
+    {
+        return $this->belongsToMany(Conversation::class, 'conversation_participants')
+                    ->withPivot('last_read_at')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get the messages sent by the user.
+     */
+    public function sentMessages()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
     }
 }

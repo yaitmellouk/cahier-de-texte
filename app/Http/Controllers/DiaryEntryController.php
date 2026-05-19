@@ -14,6 +14,8 @@ class DiaryEntryController extends Controller
 {
     public function index(Request $request)
     {
+        if (Auth::user()->isStudent()) abort(403);
+
         $query = DiaryEntry::with(['user', 'module', 'group'])
             ->when(Auth::user()->role !== 'admin', function ($query) {
                 return $query->where('user_id', Auth::id());
@@ -35,6 +37,8 @@ class DiaryEntryController extends Controller
 
     public function create(Request $request)
     {
+        if (Auth::user()->isStudent()) abort(403);
+
         $modules = Auth::user()->role === 'admin'
             ? Module::with(['professors', 'field', 'level'])->get()
             : Auth::user()->modules()->with(['field', 'level'])->get();

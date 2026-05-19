@@ -20,8 +20,6 @@ class Module extends Model
         'level_id'
     ];
 
-    protected $with = ['field', 'level', 'professors'];
-
     public function field()
     {
         return $this->belongsTo(Field::class);

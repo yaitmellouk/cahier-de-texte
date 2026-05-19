@@ -31,18 +31,80 @@ class ModuleController extends Controller
             ? Module::with(['field', 'level'])->get()
             : $user->modules()->with(['field', 'level'])->get();
 
+        // Stats for professor
+        $totalModules = $modules->count();
+        $totalDiaryEntries = $user->diaryEntries()->count();
+
+        // Correct group count logic (matches professorGroups tab)
+        $groupIdsFromDiary = $user->diaryEntries()->pluck('group_id')->toArray();
+        $moduleIds = $user->modules()->pluck('modules.id')->toArray();
+        $groupIdsFromModules = \App\Models\DiaryEntry::whereIn('module_id', $moduleIds)->pluck('group_id')->toArray();
+        $groupIds = array_unique(array_merge($groupIdsFromDiary, $groupIdsFromModules));
+        $totalGroups = count($groupIds);
+
+        // Recent diary entries
+        $recentEntries = $user->diaryEntries()->with(['module', 'group'])
+            ->orderBy('session_date', 'desc')
+            ->orderBy('start_time', 'desc')
+            ->limit(5)
+            ->get();
+
+        // Upcoming sessions (future diary entries)
+        $now = now();
+        $upcomingSessions = $user->diaryEntries()->with(['module', 'group'])
+            ->where(function($q) use ($now) {
+                $q->where('session_date', '>', $now->toDateString())
+                  ->orWhere(function($q2) use ($now) {
+                      $q2->where('session_date', $now->toDateString())
+                         ->where('start_time', '>', $now->toDateTimeString());
+                  });
+            })
+            ->orderBy('session_date')
+            ->orderBy('start_time')
+            ->limit(5)
+            ->get();
+
         return Inertia::render('Professor/Modules', [
             'modules' => $modules,
-            'isAdmin' => $user->role === 'admin'
+            'isAdmin' => $user->role === 'admin',
+            'stats' => [
+                'totalModules' => $totalModules,
+                'totalDiaryEntries' => $totalDiaryEntries,
+                'totalGroups' => $totalGroups,
+            ],
+            'recentEntries' => $recentEntries,
+            'upcomingSessions' => $upcomingSessions,
         ]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $modules = Module::with(['field', 'level', 'professors'])->get();
+        $fields = Field::all();
+        $levels = Level::all();
+        $professors = User::where('role', 'professor')->get();
+
+        $query = Module::with(['field', 'level', 'professors']);
+        if ($request->filled('field_id')) {
+            $query->where('field_id', $request->field_id);
+        }
+        if ($request->filled('level_id')) {
+            $query->where('level_id', $request->level_id);
+        }
+        if ($request->filled('professor_id')) {
+            $query->whereHas('professors', function ($q) use ($request) {
+                $q->where('users.id', $request->professor_id);
+            });
+        }
+        $modules = $query->get();
 
         return Inertia::render('Modules/Index', [
             'modules' => $modules,
+            'fields' => $fields,
+            'levels' => $levels,
+            'professors' => $professors,
+            'filterField' => $request->field_id ?? '',
+            'filterLevel' => $request->level_id ?? '',
+            'filterProfessor' => $request->professor_id ?? '',
             'canCreate' => true,
             'canEdit' => true,
             'canDelete' => true

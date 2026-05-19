@@ -5,93 +5,75 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 export default function Show({ auth, field }) {
     return (
         <AuthenticatedLayout
-            user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Field Details
-                </h2>
+                <div className="flex items-center gap-3">
+                    <Link href="/fields" className="text-slate-400 hover:text-slate-600 transition">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                        </svg>
+                    </Link>
+                    <h1 className="text-xl font-bold text-slate-900">Détails de la Filière</h1>
+                </div>
             }
         >
-            <Head title="Field Details" />
+            <Head title="Détails de la Filière" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                        <div className="p-6">
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Field Information</h3>
-                                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-500">Name</dt>
-                                        <dd className="mt-1 text-sm text-gray-900">{field.name}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-500">Description</dt>
-                                        <dd className="mt-1 text-sm text-gray-900">{field.description || 'N/A'}</dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Groups</h3>
-                                <div className="mt-2">
-                                    {field.groups && field.groups.length > 0 ? (
-                                        <ul className="divide-y divide-gray-200">
-                                            {field.groups.map((group) => (
-                                                <li key={group.id} className="py-4">
-                                                    <Link
-                                                        href={`/groups/${group.id}`}
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        {group.name}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-gray-500">No groups assigned</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="mb-6">
-                                <h3 className="text-lg font-medium text-gray-900">Modules</h3>
-                                <div className="mt-2">
-                                    {field.modules && field.modules.length > 0 ? (
-                                        <ul className="divide-y divide-gray-200">
-                                            {field.modules.map((module) => (
-                                                <li key={module.id} className="py-4">
-                                                    <Link
-                                                        href={`/modules/${module.id}`}
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        {module.name}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-gray-500">No modules assigned</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end space-x-4">
-                                <Link
-                                    href={`/fields/${field.id}/edit`}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-                                >
-                                    Edit Field
-                                </Link>
-                                <Link
-                                    href="/fields"
-                                    className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700"
-                                >
-                                    Back to Fields
-                                </Link>
-                            </div>
+            <div className="space-y-6 max-w-4xl">
+                {/* Field Information */}
+                <div className="card p-6">
+                    <h2 className="text-base font-semibold text-slate-900 mb-4">Informations</h2>
+                    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        <div>
+                            <dt className="text-sm text-slate-500">Nom</dt>
+                            <dd className="mt-1 text-sm font-medium text-slate-900">{field.name}</dd>
                         </div>
-                    </div>
+                        <div>
+                            <dt className="text-sm text-slate-500">Description</dt>
+                            <dd className="mt-1 text-sm text-slate-700">{field.description || 'N/A'}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                {/* Groups */}
+                <div className="card p-6">
+                    <h2 className="text-base font-semibold text-slate-900 mb-4">Groupes</h2>
+                    {field.groups && field.groups.length > 0 ? (
+                        <ul className="divide-y divide-surface-200">
+                            {field.groups.map((group) => (
+                                <li key={group.id} className="py-3">
+                                    <Link href={`/groups/${group.id}`} className="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                        {group.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-slate-500">Aucun groupe assigné.</p>
+                    )}
+                </div>
+
+                {/* Modules */}
+                <div className="card p-6">
+                    <h2 className="text-base font-semibold text-slate-900 mb-4">Modules</h2>
+                    {field.modules && field.modules.length > 0 ? (
+                        <ul className="divide-y divide-surface-200">
+                            {field.modules.map((module) => (
+                                <li key={module.id} className="py-3">
+                                    <Link href={`/modules/${module.id}`} className="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                        {module.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-slate-500">Aucun module assigné.</p>
+                    )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-3">
+                    <Link href={`/fields/${field.id}/edit`} className="btn-primary">Modifier</Link>
+                    <Link href="/fields" className="btn-secondary">Retour aux Filières</Link>
                 </div>
             </div>
         </AuthenticatedLayout>

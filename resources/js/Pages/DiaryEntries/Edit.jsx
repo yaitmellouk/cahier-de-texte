@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import SelectField from '@/Components/Form/SelectField';
 import TextArea from '@/Components/Form/TextArea';
@@ -22,9 +22,8 @@ export default function Edit({ auth, diaryEntry, modules, groups: initialGroups 
         if (values.module_id) {
             const selectedModule = modules.find(m => m.id === parseInt(values.module_id));
             if (selectedModule) {
-                // Filter groups based on the selected module's field and level
-                const moduleGroups = initialGroups.filter(g => 
-                    g.field_id === selectedModule.field_id && 
+                const moduleGroups = initialGroups.filter(g =>
+                    g.field_id === selectedModule.field_id &&
                     g.level_id === selectedModule.level_id
                 );
                 setGroups(moduleGroups);
@@ -62,95 +61,93 @@ export default function Edit({ auth, diaryEntry, modules, groups: initialGroups 
 
     return (
         <AuthenticatedLayout
-            user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Edit Diary Entry
-                </h2>
+                <div className="flex items-center gap-2">
+                    <Link href={route('diary-entries.index')} className="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </Link>
+                    <h1 className="text-xl font-bold text-slate-900">Edit Diary Entry</h1>
+                </div>
             }
         >
             <Head title="Edit Diary Entry" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                        <div className="p-6">
-                            <form onSubmit={handleSubmit}>
-                                <SelectField
-                                    label="Module"
-                                    name="module_id"
-                                    value={values.module_id}
-                                    onChange={handleChange}
-                                    options={moduleOptions}
-                                    error={errors.module_id}
-                                    required
-                                />
+            <div className="max-w-2xl">
+                <form onSubmit={handleSubmit} className="card p-6 space-y-5">
+                    <SelectField
+                        label="Module"
+                        name="module_id"
+                        value={values.module_id}
+                        onChange={handleChange}
+                        options={moduleOptions}
+                        error={errors.module_id}
+                        required
+                    />
 
-                                <SelectField
-                                    label="Group"
-                                    name="group_id"
-                                    value={values.group_id}
-                                    onChange={handleChange}
-                                    options={groupOptions}
-                                    error={errors.group_id}
-                                    required
-                                    disabled={!values.module_id}
-                                />
+                    <SelectField
+                        label="Group"
+                        name="group_id"
+                        value={values.group_id}
+                        onChange={handleChange}
+                        options={groupOptions}
+                        error={errors.group_id}
+                        required
+                        disabled={!values.module_id}
+                    />
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <InputField
-                                        label="Session Date"
-                                        name="session_date"
-                                        type="date"
-                                        value={values.session_date}
-                                        onChange={handleChange}
-                                        error={errors.session_date}
-                                        required
-                                    />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <InputField
+                            label="Session Date"
+                            name="session_date"
+                            type="date"
+                            value={values.session_date}
+                            onChange={handleChange}
+                            error={errors.session_date}
+                            required
+                        />
 
-                                    <InputField
-                                        label="Start Time"
-                                        name="start_time"
-                                        type="time"
-                                        value={values.start_time}
-                                        onChange={handleChange}
-                                        error={errors.start_time}
-                                        required
-                                    />
+                        <InputField
+                            label="Start Time"
+                            name="start_time"
+                            type="time"
+                            value={values.start_time}
+                            onChange={handleChange}
+                            error={errors.start_time}
+                            required
+                        />
 
-                                    <InputField
-                                        label="End Time"
-                                        name="end_time"
-                                        type="time"
-                                        value={values.end_time}
-                                        onChange={handleChange}
-                                        error={errors.end_time}
-                                        required
-                                    />
-                                </div>
-
-                                <TextArea
-                                    label="Content"
-                                    name="content"
-                                    value={values.content}
-                                    onChange={handleChange}
-                                    error={errors.content}
-                                    required
-                                    rows={8}
-                                />
-
-                                <div className="flex items-center justify-end mt-4">
-                                    <button
-                                        type="submit"
-                                        className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-                                    >
-                                        Update Entry
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                        <InputField
+                            label="End Time"
+                            name="end_time"
+                            type="time"
+                            value={values.end_time}
+                            onChange={handleChange}
+                            error={errors.end_time}
+                            required
+                        />
                     </div>
-                </div>
+
+                    <TextArea
+                        label="Content"
+                        name="content"
+                        value={values.content}
+                        onChange={handleChange}
+                        error={errors.content}
+                        required
+                        rows={8}
+                    />
+
+                    <div className="flex items-center gap-3 pt-2">
+                        <button type="submit" className="btn-primary">
+                            Update Entry
+                        </button>
+                        <Link href={route('diary-entries.index')} className="btn-secondary">
+                            Cancel
+                        </Link>
+                    </div>
+                </form>
             </div>
         </AuthenticatedLayout>
     );
