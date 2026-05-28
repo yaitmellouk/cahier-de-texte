@@ -16,7 +16,7 @@ export default function Create({ auth, fields, levels, professors }) {
         level_id: '',
         professor_ids: []
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -108,6 +108,7 @@ export default function Create({ auth, fields, levels, professors }) {
                     </div>
                 </div>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

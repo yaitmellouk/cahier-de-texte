@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Custom SVG Components for the Skillz aesthetic ---
@@ -57,6 +57,11 @@ const StarRating = () => (
 // --- Main Landing Component ---
 
 export default function Landing({ auth }) {
+    const { site } = usePage().props;
+    const siteName = site?.name || 'Cahier Numérique';
+    const siteLogo = site?.logo_url || null;
+    const siteInitials = siteName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
     const [activeFeature, setActiveFeature] = useState(1);
 
     const features = [
@@ -79,17 +84,23 @@ export default function Landing({ auth }) {
 
     return (
         <div className="min-h-screen bg-[#fafafa] text-slate-900 font-sans selection:bg-primary-500 selection:text-white overflow-x-hidden">
-            <Head title="Le Cahier Numérique" />
+            <Head title={siteName} />
 
             {/* Navigation */}
             <nav className="w-full absolute top-0 z-50 py-6">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-slate-950 text-white rounded-lg flex items-center justify-center font-bold text-lg">
-                            C
-                        </div>
-                        <span className="font-bold tracking-tight text-xl">Cahier Numérique</span>
-                    </div>
+                    <Link href="/" className="flex items-center gap-3">
+                        {siteLogo ? (
+                            <span className="w-8 h-8 rounded-lg bg-white border border-slate-200 overflow-hidden p-0.5 flex items-center justify-center">
+                                <img src={siteLogo} alt={siteName} className="max-h-full max-w-full object-contain" />
+                            </span>
+                        ) : (
+                            <div className="w-8 h-8 bg-slate-950 text-white rounded-lg flex items-center justify-center font-bold text-lg">
+                                {siteInitials.charAt(0)}
+                            </div>
+                        )}
+                        <span className="font-bold tracking-tight text-xl">{siteName}</span>
+                    </Link>
 
                     <div className="hidden md:flex items-center gap-10 font-medium text-[15px] text-slate-600">
                         <a href="#hero" className="text-slate-900 font-semibold">Accueil</a>
@@ -135,10 +146,10 @@ export default function Landing({ auth }) {
                         </p>
                         <div className="flex flex-col sm:flex-row items-center gap-4 mb-12">
                             <Link
-                                href={route('login')}
+                                href={auth?.user ? route('dashboard') : route('login')}
                                 className="w-full sm:w-auto inline-flex h-14 items-center justify-center gap-2 rounded-full bg-slate-950 px-8 text-base font-semibold text-white hover:bg-primary-600 transition-all duration-300"
                             >
-                                Commencer <span className="ml-1">→</span>
+                                {auth?.user ? 'Mon Espace' : 'Se connecter'} <span className="ml-1">→</span>
                             </Link>
                             <a
                                 href="#features"
@@ -379,20 +390,12 @@ export default function Landing({ auth }) {
                         <p className="text-primary-100 text-lg mb-10 max-w-2xl mx-auto">
                             Construisez des relations durables. Apprenez ensemble. Trouvez votre voie. Partagez vos idées et soyez soutenu à chaque étape.
                         </p>
-                        <form className="max-w-md mx-auto flex bg-white p-1.5 rounded-full shadow-xl">
-                            <input 
-                                type="email" 
-                                placeholder="Entrez votre email..." 
-                                className="flex-1 bg-transparent border-none focus:ring-0 px-6 text-slate-900 placeholder-slate-400"
-                                required
-                            />
-                            <button 
-                                type="submit" 
-                                className="bg-slate-950 text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-colors"
-                            >
-                                S'inscrire
-                            </button>
-                        </form>
+                        <Link
+                            href={auth?.user ? route('dashboard') : route('login')}
+                            className="inline-flex h-14 items-center justify-center rounded-full bg-white px-10 text-base font-bold text-slate-950 hover:bg-slate-100 transition-all duration-300 shadow-xl"
+                        >
+                            {auth?.user ? 'Accéder à mon espace' : 'Se connecter'}
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -404,10 +407,16 @@ export default function Landing({ auth }) {
                         {/* Brand Column */}
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-8 h-8 bg-white text-slate-950 rounded-lg flex items-center justify-center font-bold text-lg">
-                                    C
-                                </div>
-                                <span className="font-bold tracking-tight text-xl text-white">Cahier Numérique</span>
+                                {siteLogo ? (
+                                    <span className="w-8 h-8 rounded-lg bg-white overflow-hidden p-0.5 flex items-center justify-center">
+                                        <img src={siteLogo} alt={siteName} className="max-h-full max-w-full object-contain" />
+                                    </span>
+                                ) : (
+                                    <div className="w-8 h-8 bg-white text-slate-950 rounded-lg flex items-center justify-center font-bold text-lg">
+                                        {siteInitials.charAt(0)}
+                                    </div>
+                                )}
+                                <span className="font-bold tracking-tight text-xl text-white">{siteName}</span>
                             </div>
                             <p className="text-slate-400 text-sm leading-relaxed mb-6">
                                 L'éducation qui donne des compétences pour la vie. Rejoignez la meilleure plateforme pour libérer votre potentiel.
@@ -460,7 +469,7 @@ export default function Landing({ auth }) {
 
                     <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-slate-500 text-sm">
-                            &copy; {new Date().getFullYear()} Cahier Numérique. Tous droits réservés.
+                            &copy; {new Date().getFullYear()} {siteName}. Tous droits réservés.
                         </p>
                         <div className="flex gap-6">
                             <a href="#" className="text-slate-500 text-sm hover:text-white transition-colors">Confidentialité</a>

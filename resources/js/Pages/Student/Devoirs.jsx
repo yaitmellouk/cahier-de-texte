@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { AttachmentList, AttachmentVideoPreview } from '@/Components/AttachmentUpload';
+import FileViewerModal from '@/Components/FileViewerModal';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 const fmt = (d) => d
@@ -28,7 +29,7 @@ function DeadlinePill({ d }) {
 }
 
 /* --- Single devoir card --------------------------------------------------- */
-function DevoirCard({ d }) {
+function DevoirCard({ d, onViewFile }) {
     const [open,        setOpen]        = useState(false);
     const [subText,     setSubText]     = useState(d.my_submission?.submission_text || '');
     const [subFile,     setSubFile]     = useState(null);
@@ -114,6 +115,21 @@ function DevoirCard({ d }) {
                             {submitted && (
                                 <span className="badge-success">Soumis</span>
                             )}
+                            {d.my_submission?.graded_at && (
+                                <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
+                                    (d.my_submission.grade / (d.max_grade || 20)) >= 0.5
+                                        ? 'bg-success-50 text-success-700'
+                                        : 'bg-danger-50 text-danger-700'
+                                }`}>
+                                    {d.my_submission.grade}/{d.max_grade || 20}
+                                </span>
+                            )}
+                            {d.note && (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-warning-600 bg-warning-50 px-2 py-0.5 rounded-full">
+                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Note
+                                </span>
+                            )}
                             {hasAttachments && (
                                 <span className="badge-primary">
                                     <svg className="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
@@ -149,6 +165,21 @@ function DevoirCard({ d }) {
                         </div>
                     )}
 
+                    {/* Note du professeur */}
+                    {d.note && (
+                        <div className="px-6 py-4">
+                            <div className="p-4 rounded-xl bg-warning-50 border border-warning-200">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <svg className="w-4 h-4 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p className="text-xs font-bold text-warning-700 uppercase">Note du professeur</p>
+                                </div>
+                                <p className="text-sm text-warning-800 whitespace-pre-wrap leading-relaxed">{d.note}</p>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Documents */}
                     {fileAtts.length > 0 && (
                         <div className="px-6 py-4">
@@ -171,6 +202,19 @@ function DevoirCard({ d }) {
                             {submitted ? 'Ma soumission' : 'Soumettre mon travail'}
                         </p>
 
+                        {/* Deadline passed - block new submissions */}
+                        {d.is_overdue && !submitted && (
+                            <div className="bg-danger-50 border border-danger-200 rounded-xl p-5 text-center">
+                                <div className="w-12 h-12 rounded-full bg-danger-100 flex items-center justify-center mx-auto mb-3">
+                                    <svg className="w-6 h-6 text-danger-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                </div>
+                                <p className="text-sm font-bold text-danger-700">Date limite dépassée</p>
+                                <p className="text-xs text-danger-600 mt-1">Vous ne pouvez plus soumettre ce devoir. La date limite était le {fmt(d.deadline)}.</p>
+                            </div>
+                        )}
+
                         {/* Already submitted -- show what was sent */}
                         {submitted && (
                             <div className="bg-white border border-success-500/20 rounded-xl p-4 mb-4 space-y-3">
@@ -185,19 +229,72 @@ function DevoirCard({ d }) {
                                     </div>
                                 )}
                                 {d.my_submission.submission_file_url && (
-                                    <a href={d.my_submission.submission_file_url} target="_blank" rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-sm text-primary-600 hover:text-primary-800 font-medium bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-100">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
+                                    <button
+                                        type="button"
+                                        onClick={() => onViewFile && onViewFile({
+                                            url: d.my_submission.submission_file_url,
+                                            original_name: d.my_submission.submission_file_name || 'Fichier soumis',
+                                            mime_type: d.my_submission.submission_file_name?.endsWith('.pdf') ? 'application/pdf'
+                                                : d.my_submission.submission_file_name?.match(/\.(jpg|jpeg|png|gif)$/i) ? 'image/' + (d.my_submission.submission_file_name.split('.').pop())
+                                                : d.my_submission.submission_file_name?.match(/\.(mp4|webm|avi|mov)$/i) ? 'video/' + (d.my_submission.submission_file_name.split('.').pop())
+                                                : 'application/octet-stream',
+                                            type: d.my_submission.submission_file_name?.endsWith('.pdf') ? 'file'
+                                                : d.my_submission.submission_file_name?.match(/\.(jpg|jpeg|png|gif)$/i) ? 'image'
+                                                : d.my_submission.submission_file_name?.match(/\.(mp4|webm|avi|mov)$/i) ? 'video'
+                                                : 'file',
+                                        })}
+                                        className="inline-flex items-center gap-2 text-sm text-primary-600 hover:text-primary-800 font-medium bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-100 cursor-pointer"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
                                         {d.my_submission.submission_file_name || 'Fichier soumis'}
-                                    </a>
+                                    </button>
+                                )}
+
+                                {/* Grade display */}
+                                {d.my_submission.graded_at && (
+                                    <div className={`mt-3 p-3 rounded-lg border ${
+                                        (d.my_submission.grade / (d.max_grade || 20)) >= 0.5
+                                            ? 'bg-success-50 border-success-200'
+                                            : 'bg-danger-50 border-danger-200'
+                                    }`}>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-lg font-bold">
+                                                {d.my_submission.grade}/{d.max_grade || 20}
+                                            </span>
+                                            <div className="h-2 flex-1 max-w-[120px] rounded-full bg-white/60 overflow-hidden">
+                                                <div
+                                                    className={`h-full rounded-full ${
+                                                        (d.my_submission.grade / (d.max_grade || 20)) >= 0.5 ? 'bg-success-500' : 'bg-danger-500'
+                                                    }`}
+                                                    style={{ width: `${Math.min(100, (d.my_submission.grade / (d.max_grade || 20)) * 100)}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                        {d.my_submission.feedback && (
+                                            <p className="mt-2 text-sm italic text-slate-700">
+                                                <span className="font-semibold not-italic">Commentaire :</span> {d.my_submission.feedback}
+                                            </p>
+                                        )}
+                                    </div>
                                 )}
                             </div>
                         )}
 
-                        {/* Form -- for new submission OR updating existing */}
+                        {/* Form -- for new submission OR updating existing (hidden if overdue and not submitted) */}
+                        {(!d.is_overdue || submitted) && (
                         <form onSubmit={handleSubmit} className="space-y-3">
                             {submitted && (
                                 <p className="text-xs text-slate-500 font-medium">Modifier votre soumission :</p>
+                            )}
+
+                            {/* Deadline error from backend */}
+                            {errors.deadline && (
+                                <div className="bg-danger-50 border border-danger-200 rounded-lg p-3">
+                                    <p className="text-sm text-danger-700 font-medium">{errors.deadline}</p>
+                                </div>
                             )}
 
                             {/* Text area */}
@@ -282,6 +379,7 @@ function DevoirCard({ d }) {
                                 )}
                             </div>
                         </form>
+                        )}
                     </div>
                 </div>
             )}
@@ -305,6 +403,7 @@ function DevoirCard({ d }) {
 /* --- Main page ------------------------------------------------------------ */
 export default function StudentDevoirs({ auth, devoirs, completedCount, pendingCount }) {
     const [filter, setFilter] = useState('all');
+    const [viewerFile, setViewerFile] = useState(null);
 
     const filtered = devoirs.filter(d => {
         if (filter === 'pending')   return !d.is_completed;
@@ -386,9 +485,10 @@ export default function StudentDevoirs({ auth, devoirs, completedCount, pendingC
                         <p className="text-slate-400 font-medium">Aucun devoir dans cette categorie.</p>
                     </div>
                 ) : (
-                    filtered.map(d => <DevoirCard key={d.id} d={d} />)
+                    filtered.map(d => <DevoirCard key={d.id} d={d} onViewFile={setViewerFile} />)
                 )}
             </div>
+            <FileViewerModal attachment={viewerFile} onClose={() => setViewerFile(null)} />
         </AuthenticatedLayout>
     );
 }

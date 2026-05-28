@@ -29,6 +29,8 @@ class User extends Authenticatable
         'role',
         'professor_type',
         'group_id',
+        'profile_photo_path',
+        'last_seen_at',
     ];
 
     /**
@@ -50,7 +52,24 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'role' => 'string',
+        'last_seen_at' => 'datetime',
     ];
+
+    /**
+     * The accessors to append to the model's array form.
+     */
+    protected $appends = ['profile_photo_url'];
+
+    /**
+     * Get the URL for the user's profile photo.
+     */
+    public function getProfilePhotoUrlAttribute()
+    {
+        if ($this->profile_photo_path) {
+            return asset('storage/' . $this->profile_photo_path);
+        }
+        return null;
+    }
 
     /**
      * Get the modules associated with the user.

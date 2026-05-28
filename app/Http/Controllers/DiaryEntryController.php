@@ -16,22 +16,41 @@ class DiaryEntryController extends Controller
     {
         if (Auth::user()->isStudent()) abort(403);
 
+        $user = Auth::user();
+
         $query = DiaryEntry::with(['user', 'module', 'group'])
-            ->when(Auth::user()->role !== 'admin', function ($query) {
-                return $query->where('user_id', Auth::id());
+            ->when($user->role !== 'admin', function ($query) use ($user) {
+                return $query->where('user_id', $user->id);
             });
 
-        if ($request->has('module')) {
-            $query->where('module_id', $request->module);
+        if ($request->filled('module_id')) {
+            $query->where('module_id', $request->module_id);
+        }
+        if ($request->filled('group_id')) {
+            $query->where('group_id', $request->group_id);
+        }
+        if ($request->filled('date')) {
+            $query->whereDate('session_date', $request->date);
+        }
+        if ($request->filled('search')) {
+            $query->where('content', 'like', '%' . $request->search . '%');
         }
 
         $entries = $query->orderBy('session_date', 'desc')
             ->orderBy('start_time', 'desc')
             ->get();
 
+        $modules = $user->isProfessor()
+            ? $user->modules()->orderBy('name')->get()
+            : Module::orderBy('name')->get();
+
+        $groups = Group::orderBy('name')->get();
+
         return Inertia::render('DiaryEntries/Index', [
             'entries' => $entries,
-            'module' => $request->has('module') ? Module::find($request->module) : null
+            'modules' => $modules,
+            'groups'  => $groups,
+            'filters' => $request->only(['module_id', 'group_id', 'date', 'search']),
         ]);
     }
 
@@ -43,8 +62,8 @@ class DiaryEntryController extends Controller
             ? Module::with(['professors', 'field', 'level'])->get()
             : Auth::user()->modules()->with(['field', 'level'])->get();
         
-        $groups = Group::with(['field', 'level'])->get();
-        
+        $groups = Group::with(['field', 'level'])->orderBy('name')->get();
+
         return Inertia::render('DiaryEntries/Create', [
             'modules' => $modules,
             'groups' => $groups,
@@ -54,6 +73,8 @@ class DiaryEntryController extends Controller
 
     public function store(Request $request)
     {
+        if (Auth::user()->isStudent()) abort(403);
+
         $validated = $request->validate([
             'module_id' => 'required|exists:modules,id',
             'group_id' => 'required|exists:groups,id',
@@ -86,6 +107,7 @@ class DiaryEntryController extends Controller
 
     public function show(DiaryEntry $diaryEntry)
     {
+        if (Auth::user()->isStudent()) abort(403);
         if (Auth::user()->role !== 'admin' && $diaryEntry->user_id !== Auth::id()) {
             abort(403);
         }
@@ -99,6 +121,7 @@ class DiaryEntryController extends Controller
 
     public function edit(DiaryEntry $diaryEntry)
     {
+        if (Auth::user()->isStudent()) abort(403);
         if (Auth::user()->role !== 'admin' && $diaryEntry->user_id !== Auth::id()) {
             abort(403);
         }
@@ -107,20 +130,18 @@ class DiaryEntryController extends Controller
             ? Module::with(['professors', 'field', 'level'])->get()
             : Auth::user()->modules()->with(['field', 'level'])->get();
 
-        // Get all groups for the module
-        $moduleGroups = Group::where('field_id', $diaryEntry->module->field_id)
-                            ->where('level_id', $diaryEntry->module->level_id)
-                            ->get();
+        $groups = Group::with(['field', 'level'])->get();
 
         return Inertia::render('DiaryEntries/Edit', [
             'diaryEntry' => $diaryEntry->load(['module', 'group']),
             'modules' => $modules,
-            'groups' => $moduleGroups
+            'groups' => $groups
         ]);
     }
 
     public function update(Request $request, DiaryEntry $diaryEntry)
     {
+        if (Auth::user()->isStudent()) abort(403);
         if (Auth::user()->role !== 'admin' && $diaryEntry->user_id !== Auth::id()) {
             abort(403);
         }
@@ -155,6 +176,7 @@ class DiaryEntryController extends Controller
 
     public function destroy(DiaryEntry $diaryEntry)
     {
+        if (Auth::user()->isStudent()) abort(403);
         if (Auth::user()->role !== 'admin' && $diaryEntry->user_id !== Auth::id()) {
             abort(403);
         }

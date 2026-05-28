@@ -31,9 +31,7 @@ export default function Dashboard({ auth, stats }) {
         { label: 'Inscrire un étudiant', href: route('students.create'), icon: '01' },
         { label: 'Ajouter un professeur', href: route('professors.create'), icon: '02' },
         { label: 'Créer un module', href: route('modules.create'), icon: '03' },
-        { label: 'Publier un devoir', href: route('devoirs.create'), icon: '04' },
-        { label: 'Publier une leçon', href: route('lecons.create'), icon: '05' },
-        { label: 'Envoyer une annonce', href: route('annonces.create'), icon: '06' },
+        { label: 'Envoyer une annonce', href: route('annonces.create'), icon: '04' },
     ];
 
     return (

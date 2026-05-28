@@ -3,6 +3,10 @@ import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Show({ auth, level }) {
+    const groups = level.groups || [];
+    const modules = level.modules || [];
+    const totalStudents = groups.reduce((sum, g) => sum + (g.students?.length || 0), 0);
+
     return (
         <AuthenticatedLayout
             header={
@@ -12,61 +16,85 @@ export default function Show({ auth, level }) {
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                         </svg>
                     </Link>
-                    <h1 className="text-xl font-bold text-slate-900">Détails du Niveau</h1>
+                    <div>
+                        <h1 className="text-xl font-bold text-slate-900">{level.name}</h1>
+                        {level.description && <p className="text-sm text-slate-500 mt-0.5">{level.description}</p>}
+                    </div>
                 </div>
             }
         >
-            <Head title="Détails du Niveau" />
+            <Head title={`Niveau: ${level.name}`} />
 
             <div className="space-y-6 max-w-4xl">
-                {/* Level Information */}
-                <div className="card p-6">
-                    <h2 className="text-base font-semibold text-slate-900 mb-4">Informations</h2>
-                    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                        <div>
-                            <dt className="text-sm text-slate-500">Nom</dt>
-                            <dd className="mt-1 text-sm font-medium text-slate-900">{level.name}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm text-slate-500">Description</dt>
-                            <dd className="mt-1 text-sm text-slate-700">{level.description || 'N/A'}</dd>
-                        </div>
-                    </dl>
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-4">
+                    <div className="card p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{groups.length}</p>
+                        <p className="text-xs text-slate-500 mt-1">Groupes</p>
+                    </div>
+                    <div className="card p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{modules.length}</p>
+                        <p className="text-xs text-slate-500 mt-1">Modules</p>
+                    </div>
+                    <div className="card p-4 text-center">
+                        <p className="text-2xl font-bold text-primary-600">{totalStudents}</p>
+                        <p className="text-xs text-slate-500 mt-1">Etudiants</p>
+                    </div>
                 </div>
 
                 {/* Groups */}
                 <div className="card p-6">
-                    <h2 className="text-base font-semibold text-slate-900 mb-4">Groupes</h2>
-                    {level.groups && level.groups.length > 0 ? (
-                        <ul className="divide-y divide-surface-200">
-                            {level.groups.map((group) => (
-                                <li key={group.id} className="py-3">
-                                    <Link href={`/groups/${group.id}`} className="text-primary-600 hover:text-primary-700 text-sm font-medium">
-                                        {group.name}
-                                    </Link>
-                                </li>
+                    <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">
+                        Groupes ({groups.length})
+                    </h2>
+                    {groups.length > 0 ? (
+                        <div className="divide-y divide-surface-200">
+                            {groups.map((group) => (
+                                <div key={group.id} className="flex items-center justify-between py-3">
+                                    <div>
+                                        <Link href={`/groups/${group.id}`} className="text-sm font-medium text-primary-600 hover:text-primary-700">
+                                            {group.name}
+                                        </Link>
+                                        {group.field && (
+                                            <span className="text-xs text-slate-400 ml-2">{group.field.name}</span>
+                                        )}
+                                    </div>
+                                    <span className="text-xs text-slate-500">{group.students?.length || 0} etudiants</span>
+                                </div>
                             ))}
-                        </ul>
+                        </div>
                     ) : (
-                        <p className="text-sm text-slate-500">Aucun groupe assigné.</p>
+                        <p className="text-sm text-slate-500">Aucun groupe dans ce niveau.</p>
                     )}
                 </div>
 
                 {/* Modules */}
                 <div className="card p-6">
-                    <h2 className="text-base font-semibold text-slate-900 mb-4">Modules</h2>
-                    {level.modules && level.modules.length > 0 ? (
-                        <ul className="divide-y divide-surface-200">
-                            {level.modules.map((module) => (
-                                <li key={module.id} className="py-3">
-                                    <Link href={`/modules/${module.id}`} className="text-primary-600 hover:text-primary-700 text-sm font-medium">
-                                        {module.name}
-                                    </Link>
-                                </li>
+                    <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">
+                        Modules ({modules.length})
+                    </h2>
+                    {modules.length > 0 ? (
+                        <div className="divide-y divide-surface-200">
+                            {modules.map((mod) => (
+                                <div key={mod.id} className="py-3">
+                                    <div className="flex items-center justify-between">
+                                        <Link href={`/modules/${mod.id}`} className="text-sm font-medium text-primary-600 hover:text-primary-700">
+                                            {mod.name}
+                                        </Link>
+                                        {mod.field && (
+                                            <span className="text-xs text-slate-400">{mod.field.name}</span>
+                                        )}
+                                    </div>
+                                    {mod.professors && mod.professors.length > 0 && (
+                                        <p className="text-xs text-slate-400 mt-0.5">
+                                            Prof: {mod.professors.map(p => p.name).join(', ')}
+                                        </p>
+                                    )}
+                                </div>
                             ))}
-                        </ul>
+                        </div>
                     ) : (
-                        <p className="text-sm text-slate-500">Aucun module assigné.</p>
+                        <p className="text-sm text-slate-500">Aucun module dans ce niveau.</p>
                     )}
                 </div>
 

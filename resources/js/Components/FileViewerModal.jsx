@@ -17,19 +17,19 @@ const ExpandIcon = () => (
     </svg>
 );
 const PdfIcon = () => (
-    <svg className="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 24 24">
+    <svg className="w-6 h-6 text-danger-400" fill="currentColor" viewBox="0 0 24 24">
         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z" />
         <text x="7" y="17" fontSize="6" fontWeight="bold" fill="currentColor">PDF</text>
     </svg>
 );
 const VideoIcon = () => (
-    <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
 );
 const ImageIcon = () => (
-    <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-6 h-6 text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
     </svg>
 );
@@ -95,7 +95,7 @@ export default function FileViewerModal({ attachment, onClose }) {
         switch (category) {
             case 'pdf':
                 return (
-                    <div className="relative w-full h-full bg-gray-900">
+                    <div className="relative w-full h-full bg-slate-900">
                         {isLoading && (
                             <div className="absolute inset-0 flex items-center justify-center z-10">
                                 <div className="flex flex-col items-center gap-3">
@@ -142,7 +142,7 @@ export default function FileViewerModal({ attachment, onClose }) {
             case 'image':
                 return (
                     <div
-                        className="flex items-center justify-center w-full h-full bg-gray-950/90 p-4 overflow-auto"
+                        className="flex items-center justify-center w-full h-full bg-slate-950/90 p-4 overflow-auto"
                         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
                     >
                         <img
@@ -163,7 +163,7 @@ export default function FileViewerModal({ attachment, onClose }) {
 
             default:
                 return (
-                    <div className="flex items-center justify-center w-full h-full bg-gray-900">
+                    <div className="flex items-center justify-center w-full h-full bg-slate-900">
                         <div className="text-center px-8 py-16 max-w-md">
                             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-white/10 flex items-center justify-center">
                                 <svg className="w-10 h-10 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,7 +179,7 @@ export default function FileViewerModal({ attachment, onClose }) {
                             <a
                                 href={attachment.url}
                                 download
-                                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-blue-500/25"
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-500 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-primary-500/25"
                             >
                                 <DownloadIcon />
                                 Télécharger le fichier
@@ -206,7 +206,7 @@ export default function FileViewerModal({ attachment, onClose }) {
                 style={{ animation: 'slideUp 0.25s ease-out' }}
             >
                 {/* ── Top Bar ── */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gray-900/95 backdrop-blur-xl rounded-t-2xl border-b border-white/10">
+                <div className="flex items-center justify-between px-4 py-3 bg-slate-900/95 backdrop-blur-xl rounded-t-2xl border-b border-white/10">
                     {/* File info */}
                     <div className="flex items-center gap-3 min-w-0">
                         {getCategoryIcon(category)}
@@ -256,7 +256,7 @@ export default function FileViewerModal({ attachment, onClose }) {
                         <div className="w-px h-6 bg-white/10 mx-1" />
                         <button
                             onClick={onClose}
-                            className="p-2 text-white/60 hover:text-white hover:bg-red-500/20 rounded-lg transition-colors"
+                            className="p-2 text-white/60 hover:text-white hover:bg-danger-500/20 rounded-lg transition-colors"
                             title="Fermer (Échap)"
                         >
                             <CloseIcon />
@@ -265,7 +265,7 @@ export default function FileViewerModal({ attachment, onClose }) {
                 </div>
 
                 {/* ── File content area ── */}
-                <div className="flex-1 min-h-0 rounded-b-2xl overflow-hidden bg-gray-900">
+                <div className="flex-1 min-h-0 rounded-b-2xl overflow-hidden bg-slate-900">
                     {renderContent()}
                 </div>
             </div>

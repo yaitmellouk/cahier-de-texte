@@ -4,6 +4,37 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import SelectInput from '@/Components/SelectInput';
 
+function OnlineIndicator({ user, size = 'md' }) {
+    if (!user?.last_seen_at) return null;
+    const lastSeen = new Date(user.last_seen_at);
+    const diffMin = Math.floor((Date.now() - lastSeen.getTime()) / 60000);
+    const isOnline = diffMin < 5;
+
+    const sizeClasses = size === 'sm' ? 'w-2.5 h-2.5' : 'w-3.5 h-3.5';
+
+    return (
+        <div className={`absolute -bottom-0.5 -right-0.5 ${sizeClasses} rounded-full border-2 border-white ${isOnline ? 'bg-success-500' : 'bg-slate-300'}`} />
+    );
+}
+
+function LastSeenText({ user }) {
+    if (!user?.last_seen_at) return <span className="text-xs text-slate-400">Hors ligne</span>;
+    const lastSeen = new Date(user.last_seen_at);
+    const diffMin = Math.floor((Date.now() - lastSeen.getTime()) / 60000);
+
+    if (diffMin < 5) return <span className="text-xs text-success-600 font-medium">En ligne</span>;
+    if (diffMin < 60) return <span className="text-xs text-slate-400">Vu il y a {diffMin} min</span>;
+
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return <span className="text-xs text-slate-400">Vu il y a {diffHours}h</span>;
+
+    return (
+        <span className="text-xs text-slate-400">
+            Vu le {lastSeen.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+        </span>
+    );
+}
+
 export default function Inbox({ auth, conversations, allUsers }) {
     const [isNewModalOpen, setIsNewModalOpen] = useState(false);
 
@@ -60,16 +91,17 @@ export default function Inbox({ auth, conversations, allUsers }) {
                                                 <div className="w-12 h-12 rounded-full bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-lg border-2 border-white shadow-sm">
                                                     {otherUser ? otherUser.name.substring(0, 2).toUpperCase() : '?'}
                                                 </div>
-                                                {convo.unread_count > 0 && (
-                                                    <div className="absolute top-0 right-0 w-3.5 h-3.5 bg-primary-600 border-2 border-white rounded-full"></div>
-                                                )}
+                                                <OnlineIndicator user={otherUser} />
                                             </div>
 
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex justify-between items-center mb-1">
-                                                    <h3 className={`text-base truncate ${convo.unread_count > 0 ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
-                                                        {otherUser ? otherUser.name : 'Utilisateur inconnu'}
-                                                    </h3>
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <h3 className={`truncate ${convo.unread_count > 0 ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                                                            {otherUser ? otherUser.name : 'Utilisateur inconnu'}
+                                                        </h3>
+                                                        <LastSeenText user={otherUser} />
+                                                    </div>
                                                     {latestMessage && (
                                                         <span className="text-xs font-medium text-slate-400 whitespace-nowrap ml-4">
                                                             {new Date(latestMessage.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
@@ -79,7 +111,11 @@ export default function Inbox({ auth, conversations, allUsers }) {
 
                                                 <div className="flex items-center justify-between gap-4">
                                                     <p className={`text-sm truncate ${convo.unread_count > 0 ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>
-                                                        {latestMessage ? (latestMessage.sender_id === auth.user.id ? 'Vous: ' : '') + latestMessage.body : 'Nouvelle conversation'}
+                                                        {latestMessage
+                                                            ? (latestMessage.sender_id === auth.user.id ? 'Vous: ' : '')
+                                                              + (latestMessage.audio_url ? '🎵 Message vocal' : latestMessage.body || '')
+                                                            : 'Nouvelle conversation'
+                                                        }
                                                     </p>
                                                     {convo.unread_count > 0 && (
                                                         <span className="badge-primary min-w-[20px] text-center">
@@ -100,10 +136,7 @@ export default function Inbox({ auth, conversations, allUsers }) {
                             </div>
                             <h3 className="text-xl font-bold text-slate-900 mb-2">Aucun message</h3>
                             <p className="text-slate-500 mb-6 max-w-sm">Vous n'avez pas encore de conversation. Cliquez sur "Nouveau Message" pour demarrer une discussion.</p>
-                            <button
-                                onClick={() => setIsNewModalOpen(true)}
-                                className="btn-primary"
-                            >
+                            <button onClick={() => setIsNewModalOpen(true)} className="btn-primary">
                                 Demarrer une conversation
                             </button>
                         </div>
@@ -148,18 +181,10 @@ export default function Inbox({ auth, conversations, allUsers }) {
                                 {errors.body && <p className="text-danger-500 text-xs mt-1">{errors.body}</p>}
                             </div>
                             <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsNewModalOpen(false)}
-                                    className="btn-secondary"
-                                >
+                                <button type="button" onClick={() => setIsNewModalOpen(false)} className="btn-secondary">
                                     Annuler
                                 </button>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="btn-primary disabled:opacity-50"
-                                >
+                                <button type="submit" disabled={processing} className="btn-primary disabled:opacity-50">
                                     {processing ? 'Envoi...' : 'Envoyer'}
                                 </button>
                             </div>

@@ -14,10 +14,12 @@ export default function DevoirCreate({ auth, modules, groups }) {
         group_id:    '',
         title:       '',
         description: '',
+        note:        '',
         deadline:    '',
+        max_grade:   '20',
         attachments: [],
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     // Deadline approaching warning (within 48 h of now)
     const deadlineWarning = () => {
@@ -74,6 +76,22 @@ export default function DevoirCreate({ auth, modules, groups }) {
                         <InputError message={errors.description} className="mt-1" />
                     </div>
 
+                    {/* Note */}
+                    <div>
+                        <InputLabel htmlFor="note" value="Note / Remarque (optionnel)" />
+                        <textarea
+                            id="note"
+                            value={data.note}
+                            onChange={e => setData('note', e.target.value)}
+                            rows={2}
+                            placeholder="Ex: Attention, l'exercice 3 contient une erreur dans l'enonce..."
+                            className="field-textarea mt-1"
+                            maxLength={2000}
+                        />
+                        <p className="mt-1 text-xs text-slate-400">Ajoutez une remarque visible par les etudiants (erratum, precision, conseil...).</p>
+                        <InputError message={errors.note} className="mt-1" />
+                    </div>
+
                     {/* Module + Group */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -81,7 +99,9 @@ export default function DevoirCreate({ auth, modules, groups }) {
                             <SelectInput
                                 options={modules.map(m => ({ value: m.id, label: m.name }))}
                                 value={data.module_id}
-                                onChange={(val) => setData('module_id', val)}
+                                onChange={(val) => {
+                                    setData(d => ({ ...d, module_id: val, group_id: '' }));
+                                }}
                                 placeholder="Selectionner un module"
                                 className="mt-1"
                                 error={errors.module_id}
@@ -90,10 +110,16 @@ export default function DevoirCreate({ auth, modules, groups }) {
                         <div>
                             <InputLabel htmlFor="group_id" value="Groupe *" />
                             <SelectInput
-                                options={groups.map(g => ({ value: g.id, label: g.name }))}
+                                options={(() => {
+                                    const selectedModule = modules.find(m => String(m.id) === String(data.module_id));
+                                    if (!selectedModule) return groups.map(g => ({ value: g.id, label: g.name }));
+                                    return groups
+                                        .filter(g => g.field_id === selectedModule.field_id && g.level_id === selectedModule.level_id)
+                                        .map(g => ({ value: g.id, label: g.name }));
+                                })()}
                                 value={data.group_id}
                                 onChange={(val) => setData('group_id', val)}
-                                placeholder="Selectionner un groupe"
+                                placeholder={data.module_id ? "Selectionner un groupe" : "Choisissez d'abord un module"}
                                 className="mt-1"
                                 error={errors.group_id}
                             />
@@ -119,6 +145,27 @@ export default function DevoirCreate({ auth, modules, groups }) {
                         )}
                     </div>
 
+                    {/* Max Grade */}
+                    <div>
+                        <InputLabel htmlFor="max_grade" value="Barème (note maximale)" />
+                        <div className="mt-1 flex items-center gap-2">
+                            <TextInput
+                                id="max_grade"
+                                type="number"
+                                min="1"
+                                max="999"
+                                step="0.5"
+                                value={data.max_grade}
+                                onChange={e => setData('max_grade', e.target.value)}
+                                className="w-28"
+                                placeholder="20"
+                            />
+                            <span className="text-sm text-slate-500">points</span>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-400">Laissez 20 pour le barème classique, ou définissez un barème personnalisé.</p>
+                        <InputError message={errors.max_grade} className="mt-1" />
+                    </div>
+
                     {/* Attachments */}
                     <div>
                         <InputLabel value="Pieces jointes (fichiers, images, videos)" />
@@ -141,6 +188,7 @@ export default function DevoirCreate({ auth, modules, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

@@ -13,8 +13,16 @@ class Message extends Model
         'conversation_id',
         'sender_id',
         'body',
+        'audio_path',
         'read_at',
     ];
+
+    protected $appends = ['audio_url'];
+
+    public function getAudioUrlAttribute()
+    {
+        return $this->audio_path ? asset('storage/' . $this->audio_path) : null;
+    }
 
     protected $casts = [
         'read_at' => 'datetime',

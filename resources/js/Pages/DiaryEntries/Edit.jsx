@@ -1,63 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React from 'react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import useWarnOnUnsavedChanges from '@/Hooks/useWarnOnUnsavedChanges';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import SelectField from '@/Components/Form/SelectField';
-import TextArea from '@/Components/Form/TextArea';
-import InputField from '@/Components/Form/InputField';
+import InputLabel from '@/Components/InputLabel';
+import TextInput from '@/Components/TextInput';
+import InputError from '@/Components/InputError';
+import SelectInput from '@/Components/SelectInput';
 
-export default function Edit({ auth, diaryEntry, modules, groups: initialGroups }) {
-    const [values, setValues] = useState({
-        module_id: diaryEntry?.module_id || '',
-        group_id: diaryEntry?.group_id || '',
-        session_date: diaryEntry?.session_date || '',
-        start_time: diaryEntry?.start_time || '',
-        end_time: diaryEntry?.end_time || '',
-        content: diaryEntry?.content || '',
+export default function Edit({ auth, diaryEntry, modules, groups }) {
+    const { data, setData, put, processing, errors, isDirty } = useForm({
+        module_id: diaryEntry.module_id,
+        group_id: diaryEntry.group_id,
+        session_date: diaryEntry.session_date || '',
+        start_time: diaryEntry.start_time ? new Date(diaryEntry.start_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '',
+        end_time: diaryEntry.end_time ? new Date(diaryEntry.end_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '',
+        content: diaryEntry.content || '',
     });
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
-    const [groups, setGroups] = useState(initialGroups || []);
-    const [errors, setErrors] = useState({});
-
-    useEffect(() => {
-        if (values.module_id) {
-            const selectedModule = modules.find(m => m.id === parseInt(values.module_id));
-            if (selectedModule) {
-                const moduleGroups = initialGroups.filter(g =>
-                    g.field_id === selectedModule.field_id &&
-                    g.level_id === selectedModule.level_id
-                );
-                setGroups(moduleGroups);
-            }
-        } else {
-            setGroups([]);
-        }
-    }, [values.module_id]);
-
-    const handleChange = (e) => {
-        const key = e.target.id;
-        const value = e.target.value;
-        setValues(values => ({
-            ...values,
-            [key]: value,
-        }));
-    };
-
-    const handleSubmit = (e) => {
+    const submit = (e) => {
         e.preventDefault();
-        router.put(`/diary-entries/${diaryEntry.id}`, values, {
-            onError: (errors) => setErrors(errors),
-        });
+        put(route('diary-entries.update', diaryEntry.id));
     };
-
-    const moduleOptions = modules.map(module => ({
-        value: module.id,
-        label: `${module.name} - ${module.field.name} (${module.level.name})`
-    }));
-
-    const groupOptions = groups.map(group => ({
-        value: group.id,
-        label: group.name
-    }));
 
     return (
         <AuthenticatedLayout
@@ -68,87 +32,115 @@ export default function Edit({ auth, diaryEntry, modules, groups: initialGroups 
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
-                    <h1 className="text-xl font-bold text-slate-900">Edit Diary Entry</h1>
+                    <h1 className="text-xl font-bold text-slate-900">Modifier la Séance</h1>
                 </div>
             }
         >
-            <Head title="Edit Diary Entry" />
+            <Head title="Modifier la Séance" />
 
             <div className="max-w-2xl">
-                <form onSubmit={handleSubmit} className="card p-6 space-y-5">
-                    <SelectField
-                        label="Module"
-                        name="module_id"
-                        value={values.module_id}
-                        onChange={handleChange}
-                        options={moduleOptions}
-                        error={errors.module_id}
-                        required
-                    />
-
-                    <SelectField
-                        label="Group"
-                        name="group_id"
-                        value={values.group_id}
-                        onChange={handleChange}
-                        options={groupOptions}
-                        error={errors.group_id}
-                        required
-                        disabled={!values.module_id}
-                    />
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <InputField
-                            label="Session Date"
-                            name="session_date"
-                            type="date"
-                            value={values.session_date}
-                            onChange={handleChange}
-                            error={errors.session_date}
-                            required
-                        />
-
-                        <InputField
-                            label="Start Time"
-                            name="start_time"
-                            type="time"
-                            value={values.start_time}
-                            onChange={handleChange}
-                            error={errors.start_time}
-                            required
-                        />
-
-                        <InputField
-                            label="End Time"
-                            name="end_time"
-                            type="time"
-                            value={values.end_time}
-                            onChange={handleChange}
-                            error={errors.end_time}
-                            required
-                        />
+                <form onSubmit={submit} className="card p-6 space-y-5">
+                    {/* Module + Group */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <InputLabel htmlFor="module_id" value="Module *" />
+                            <SelectInput
+                                options={modules.map(m => ({ value: m.id, label: m.name }))}
+                                value={data.module_id}
+                                onChange={(val) => {
+                                    setData(d => ({ ...d, module_id: val, group_id: '' }));
+                                }}
+                                placeholder="Sélectionner un module"
+                                className="mt-1"
+                                error={errors.module_id}
+                            />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="group_id" value="Groupe *" />
+                            <SelectInput
+                                options={(() => {
+                                    const selectedModule = modules.find(m => String(m.id) === String(data.module_id));
+                                    if (!selectedModule) return groups.map(g => ({ value: g.id, label: g.name }));
+                                    return groups
+                                        .filter(g => g.field_id === selectedModule.field_id && g.level_id === selectedModule.level_id)
+                                        .map(g => ({ value: g.id, label: g.name }));
+                                })()}
+                                value={data.group_id}
+                                onChange={(val) => setData('group_id', val)}
+                                placeholder={data.module_id ? "Sélectionner un groupe" : "Choisissez d'abord un module"}
+                                className="mt-1"
+                                error={errors.group_id}
+                            />
+                        </div>
                     </div>
 
-                    <TextArea
-                        label="Content"
-                        name="content"
-                        value={values.content}
-                        onChange={handleChange}
-                        error={errors.content}
-                        required
-                        rows={8}
-                    />
+                    {/* Date + Time */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <InputLabel htmlFor="session_date" value="Date de la séance *" />
+                            <TextInput
+                                id="session_date"
+                                type="date"
+                                value={data.session_date}
+                                onChange={e => setData('session_date', e.target.value)}
+                                className="mt-1 block w-full"
+                                required
+                            />
+                            <InputError message={errors.session_date} className="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="start_time" value="Heure de début *" />
+                            <TextInput
+                                id="start_time"
+                                type="time"
+                                value={data.start_time}
+                                onChange={e => setData('start_time', e.target.value)}
+                                className="mt-1 block w-full"
+                                required
+                            />
+                            <InputError message={errors.start_time} className="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="end_time" value="Heure de fin *" />
+                            <TextInput
+                                id="end_time"
+                                type="time"
+                                value={data.end_time}
+                                onChange={e => setData('end_time', e.target.value)}
+                                className="mt-1 block w-full"
+                                required
+                            />
+                            <InputError message={errors.end_time} className="mt-1" />
+                        </div>
+                    </div>
 
+                    {/* Content */}
+                    <div>
+                        <InputLabel htmlFor="content" value="Contenu de la séance *" />
+                        <textarea
+                            id="content"
+                            value={data.content}
+                            onChange={e => setData('content', e.target.value)}
+                            rows={8}
+                            placeholder="Décrivez le contenu abordé durant cette séance..."
+                            className="field-textarea mt-1"
+                            required
+                        />
+                        <InputError message={errors.content} className="mt-1" />
+                    </div>
+
+                    {/* Submit */}
                     <div className="flex items-center gap-3 pt-2">
-                        <button type="submit" className="btn-primary">
-                            Update Entry
+                        <button type="submit" disabled={processing} className="btn-primary">
+                            {processing ? 'Enregistrement...' : 'Enregistrer les modifications'}
                         </button>
                         <Link href={route('diary-entries.index')} className="btn-secondary">
-                            Cancel
+                            Annuler
                         </Link>
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

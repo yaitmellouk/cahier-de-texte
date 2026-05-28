@@ -15,7 +15,7 @@ export default function LeconEdit({ auth, lecon, modules, groups }) {
         content: lecon.content,
         chapter: lecon.chapter || '',
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const submit = (e) => {
         e.preventDefault();
@@ -53,7 +53,9 @@ export default function LeconEdit({ auth, lecon, modules, groups }) {
                             <SelectInput
                                 options={modules.map(m => ({ value: m.id, label: m.name }))}
                                 value={data.module_id}
-                                onChange={(val) => setData('module_id', val)}
+                                onChange={(val) => {
+                                    setData(d => ({ ...d, module_id: val, group_id: '' }));
+                                }}
                                 placeholder="Selectionner un module"
                                 className="mt-1"
                                 error={errors.module_id}
@@ -62,10 +64,16 @@ export default function LeconEdit({ auth, lecon, modules, groups }) {
                         <div>
                             <InputLabel htmlFor="group_id" value="Groupe *" />
                             <SelectInput
-                                options={groups.map(g => ({ value: g.id, label: g.name }))}
+                                options={(() => {
+                                    const selectedModule = modules.find(m => String(m.id) === String(data.module_id));
+                                    if (!selectedModule) return groups.map(g => ({ value: g.id, label: g.name }));
+                                    return groups
+                                        .filter(g => g.field_id === selectedModule.field_id && g.level_id === selectedModule.level_id)
+                                        .map(g => ({ value: g.id, label: g.name }));
+                                })()}
                                 value={data.group_id}
                                 onChange={(val) => setData('group_id', val)}
-                                placeholder="Selectionner un groupe"
+                                placeholder={data.module_id ? "Selectionner un groupe" : "Choisissez d'abord un module"}
                                 className="mt-1"
                                 error={errors.group_id}
                             />
@@ -86,6 +94,7 @@ export default function LeconEdit({ auth, lecon, modules, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

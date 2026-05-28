@@ -59,7 +59,12 @@ class LevelController extends Controller
      */
     public function show(Level $level)
     {
-        $level->load(['groups', 'modules']);
+        $level->load([
+            'groups.field',
+            'groups.students',
+            'modules.field',
+            'modules.professors',
+        ]);
         return Inertia::render('Levels/Show', ['level' => $level]);
     }
 
@@ -91,6 +96,11 @@ class LevelController extends Controller
      */
     public function destroy(Level $level)
     {
+        // Check for dependencies
+        if ($level->modules()->exists() || $level->groups()->exists()) {
+            return back()->withErrors(['error' => 'Impossible de supprimer ce niveau : il contient des modules ou des groupes.']);
+        }
+
         $level->delete();
         return redirect()->route('levels.index')->with('success', 'Niveau supprimé avec succès.');
     }

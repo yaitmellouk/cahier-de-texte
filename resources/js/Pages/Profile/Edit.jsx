@@ -1,25 +1,33 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
+import UpdateProfilePhotoForm from './Partials/UpdateProfilePhotoForm';
 
 export default function Edit({ mustVerifyEmail, status }) {
+    const { auth } = usePage().props;
+    const showPhotoSection = auth.user.role === 'professor' || auth.user.role === 'student';
+
     return (
         <AuthenticatedLayout
             header={
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">
-                        👤 Mon Profil
-                    </h2>
-                    <p className="text-sm text-gray-500 mt-0.5">Gérez vos informations personnelles et paramètres de sécurité</p>
+                    <h1 className="text-xl font-bold text-slate-900">Mon Profil</h1>
+                    <p className="text-sm text-slate-500 mt-0.5">Gérez vos informations personnelles et paramètres de sécurité</p>
                 </div>
             }
         >
             <Head title="Profil" />
 
             <div className="space-y-6">
-                <div className="bg-white rounded-2xl shadow-card p-6 sm:p-8 border border-gray-100">
+                {showPhotoSection && (
+                    <div className="card p-6 sm:p-8">
+                        <UpdateProfilePhotoForm className="max-w-xl" />
+                    </div>
+                )}
+
+                <div className="card p-6 sm:p-8">
                     <UpdateProfileInformationForm
                         mustVerifyEmail={mustVerifyEmail}
                         status={status}
@@ -27,11 +35,11 @@ export default function Edit({ mustVerifyEmail, status }) {
                     />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-card p-6 sm:p-8 border border-gray-100">
+                <div className="card p-6 sm:p-8">
                     <UpdatePasswordForm className="max-w-xl" />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-card p-6 sm:p-8 border border-red-100 bg-red-50/20">
+                <div className="card p-6 sm:p-8 border-danger-100">
                     <DeleteUserForm className="max-w-xl" />
                 </div>
             </div>

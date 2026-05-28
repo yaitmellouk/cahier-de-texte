@@ -50,16 +50,16 @@ export default function MultiSelect({
                 type="button"
                 onClick={() => setOpen(!open)}
                 className={`field flex w-full items-center justify-between text-left ${
-                    error ? 'border-negative focus:border-negative focus:ring-negative/20' : ''
+                    error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : ''
                 }`}
             >
-                <span className={selected.length > 0 ? 'text-ink-800' : 'text-mute-400'}>
+                <span className={selected.length > 0 ? 'text-slate-800' : 'text-slate-400'}>
                     {selected.length > 0
                         ? `${selected.length} sélectionné${selected.length > 1 ? 's' : ''}`
                         : placeholder}
                 </span>
                 <svg
-                    className={`h-4 w-4 text-mute-400 transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
                     viewBox="0 0 16 16"
                     fill="none"
                 >
@@ -72,7 +72,7 @@ export default function MultiSelect({
                     {selected.map((s) => (
                         <span
                             key={s.value}
-                            className="inline-flex items-center gap-1 rounded-full bg-accent-50 px-2.5 py-1 text-micro font-semibold text-accent-700"
+                            className="inline-flex items-center gap-1 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-700"
                         >
                             {s.label}
                             <button
@@ -90,22 +90,22 @@ export default function MultiSelect({
             )}
 
             {open && (
-                <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-mute-100 bg-white shadow-lift">
+                <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-xl border border-surface-200 bg-white shadow-elevated">
                     {options.length > 6 && (
-                        <div className="border-b border-mute-100 p-2">
+                        <div className="border-b border-surface-100 p-2">
                             <input
                                 ref={searchRef}
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Rechercher..."
-                                className="w-full rounded-md border-0 bg-paper-50 px-3 py-2 text-small text-ink-800 placeholder:text-mute-400 focus:ring-2 focus:ring-accent-100"
+                                className="w-full rounded-lg border-0 bg-surface-50 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-100"
                             />
                         </div>
                     )}
                     <ul className="max-h-60 overflow-y-auto py-1">
                         {filtered.length === 0 && (
-                            <li className="px-3 py-2 text-small text-mute-400">Aucun résultat</li>
+                            <li className="px-3 py-2 text-sm text-slate-400">Aucun résultat</li>
                         )}
                         {filtered.map((option) => {
                             const isSelected = value.map(String).includes(String(option.value));
@@ -114,14 +114,14 @@ export default function MultiSelect({
                                     <button
                                         type="button"
                                         onClick={() => toggle(option.value)}
-                                        className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-small transition hover:bg-accent-50 ${
-                                            isSelected ? 'bg-accent-50/50' : ''
+                                        className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition hover:bg-primary-50 ${
+                                            isSelected ? 'bg-primary-50/50' : ''
                                         }`}
                                     >
                                         <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                             isSelected
-                                                ? 'border-accent-700 bg-accent-700'
-                                                : 'border-mute-200 bg-white'
+                                                ? 'border-primary-600 bg-primary-600'
+                                                : 'border-surface-300 bg-white'
                                         }`}>
                                             {isSelected && (
                                                 <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 10 10" fill="none">
@@ -129,7 +129,7 @@ export default function MultiSelect({
                                                 </svg>
                                             )}
                                         </span>
-                                        <span className="text-ink-800">{option.label}</span>
+                                        <span className="text-slate-800">{option.label}</span>
                                     </button>
                                 </li>
                             );
@@ -138,7 +138,7 @@ export default function MultiSelect({
                 </div>
             )}
 
-            {error && <p className="mt-1 text-micro text-negative">{error}</p>}
+            {error && <p className="mt-1 text-xs text-danger-500">{error}</p>}
         </div>
     );
 }

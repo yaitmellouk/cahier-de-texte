@@ -77,7 +77,7 @@ export default function LeconShow({ auth, lecon }) {
                     <Link href={route('lecons.index')} className="btn-secondary">
                         Retour aux lecons
                     </Link>
-                    {auth.user.role !== 'student' && (
+                    {auth.user.role === 'professor' && (
                         <Link href={route('lecons.edit', lecon.id)} className="btn-primary">
                             Modifier
                         </Link>

@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
+import PasswordInput from '@/Components/PasswordInput';
 import SelectInput from '@/Components/SelectInput';
 
 export default function Edit({ auth, professor }) {
@@ -76,13 +77,13 @@ export default function Edit({ auth, professor }) {
                             <div className="mt-4 space-y-4">
                                 <div>
                                     <InputLabel htmlFor="password" value="Nouveau mot de passe" />
-                                    <input id="password" name="password" type="password" value={values.password} onChange={handleChange} className="field mt-1.5" />
+                                    <PasswordInput id="password" name="password" value={values.password} onChange={handleChange} className="field mt-1.5" />
                                     <InputError message={errors.password} className="mt-1.5" />
                                 </div>
 
                                 <div>
                                     <InputLabel htmlFor="password_confirmation" value="Confirmer le mot de passe" />
-                                    <input id="password_confirmation" name="password_confirmation" type="password" value={values.password_confirmation} onChange={handleChange} className="field mt-1.5" />
+                                    <PasswordInput id="password_confirmation" name="password_confirmation" value={values.password_confirmation} onChange={handleChange} className="field mt-1.5" />
                                     <InputError message={errors.password_confirmation} className="mt-1.5" />
                                 </div>
                             </div>

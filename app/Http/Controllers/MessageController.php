@@ -16,10 +16,10 @@ class MessageController extends Controller
 
         $conversations = $user->conversations()
             ->with(['users' => function($q) use ($user) {
-                // Return all other participants to display their info
-                $q->where('users.id', '!=', $user->id);
+                $q->where('users.id', '!=', $user->id)
+                  ->select('users.id', 'users.name', 'users.role', 'users.last_seen_at', 'users.profile_photo_path');
             }, 'messages' => function($q) {
-                $q->latest()->take(1); // Latest message preview
+                $q->latest()->take(1);
             }])
             ->get()
             ->sortByDesc(function ($convo) {
@@ -27,7 +27,7 @@ class MessageController extends Controller
                 return $latest ? $latest->created_at : $convo->created_at;
             })->values();
 
-        // Calculate unread count per conversation (query DB, not the eager-loaded single message)
+        // Calculate unread count per conversation
         $conversations->each(function ($convo) use ($user) {
             $convo->unread_count = Message::where('conversation_id', $convo->id)
                 ->where('sender_id', '!=', $user->id)
@@ -36,7 +36,9 @@ class MessageController extends Controller
         });
 
         // List of all active users to start new chat (excluding self)
-        $allUsers = User::where('id', '!=', $user->id)->select('id', 'name', 'role')->get();
+        $allUsers = User::where('id', '!=', $user->id)
+            ->select('id', 'name', 'role', 'last_seen_at')
+            ->get();
 
         return Inertia::render('Messages/Index', [
             'conversations' => $conversations,
@@ -53,10 +55,11 @@ class MessageController extends Controller
 
         $user = auth()->user();
 
-        // Check if explicit conversation exists between these strictly 2 users
-        // A simple query to find a conversation having exactly these two users
-        // This is tricky so we find conversations where BOTH users are participants, 
-        // and nobody else is.
+        // Prevent self-messaging
+        if ((int) $request->recipient_id === $user->id) {
+            return back()->withErrors(['recipient_id' => 'Vous ne pouvez pas vous envoyer un message à vous-même.']);
+        }
+
         $conversationId = null;
 
         $sharedConversations = $user->conversations()->whereHas('users', function($q) use ($request) {
@@ -71,7 +74,6 @@ class MessageController extends Controller
         }
 
         if (!$conversationId) {
-            // Create a new conversation
             $conversation = Conversation::create();
             $conversation->users()->attach([
                 $user->id => ['last_read_at' => now()],
@@ -80,11 +82,9 @@ class MessageController extends Controller
             $conversationId = $conversation->id;
         } else {
             $conversation = Conversation::find($conversationId);
-            // Update my last read
             $conversation->users()->updateExistingPivot($user->id, ['last_read_at' => now()]);
         }
 
-        // Add message
         $conversation->messages()->create([
             'sender_id' => $user->id,
             'body'      => $request->body,
@@ -96,11 +96,12 @@ class MessageController extends Controller
     public function show($id)
     {
         $user = auth()->user();
-        
+
         $conversation = $user->conversations()
             ->where('conversations.id', $id)
             ->with(['users' => function($q) use ($user) {
-                $q->where('users.id', '!=', $user->id);
+                $q->where('users.id', '!=', $user->id)
+                  ->select('users.id', 'users.name', 'users.role', 'users.last_seen_at', 'users.profile_photo_path');
             }, 'messages.sender'])
             ->firstOrFail();
 
@@ -117,17 +118,33 @@ class MessageController extends Controller
     public function reply(Request $request, $id)
     {
         $request->validate([
-            'body' => 'required|string',
+            'body'  => 'nullable|string',
+            'audio' => 'nullable|file|max:10240|mimes:webm,ogg,mp3,wav,mp4',
         ]);
+
+        // Ensure at least body or audio is provided
+        if (empty($request->body) && !$request->hasFile('audio')) {
+            return back()->withErrors(['body' => 'Veuillez saisir un message ou enregistrer un audio.']);
+        }
 
         $user = auth()->user();
-
         $conversation = $user->conversations()->findOrFail($id);
 
-        $conversation->messages()->create([
+        $data = [
             'sender_id' => $user->id,
             'body'      => $request->body,
-        ]);
+        ];
+
+        // Handle audio upload
+        if ($request->hasFile('audio')) {
+            $path = $request->file('audio')->store('messages/audio', 'public');
+            $data['audio_path'] = $path;
+            if (empty($data['body'])) {
+                $data['body'] = null;
+            }
+        }
+
+        $conversation->messages()->create($data);
 
         return redirect()->back();
     }

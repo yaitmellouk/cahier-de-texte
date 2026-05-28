@@ -126,7 +126,15 @@ export default function NotificationDropdown() {
                                                         <div className="flex items-center gap-2">
                                                             {notif.data.url && (
                                                                 <Link
-                                                                    href={notif.data.url}
+                                                                    href={(() => {
+                                                                        try {
+                                                                            // Extract path from full URL to avoid mixed content issues with old notifications
+                                                                            const url = new URL(notif.data.url, window.location.origin);
+                                                                            return url.pathname;
+                                                                        } catch {
+                                                                            return notif.data.url;
+                                                                        }
+                                                                    })()}
                                                                     className="text-[11px] font-semibold text-primary-600 bg-primary-50 px-2 py-1 rounded-md hover:bg-primary-100 transition-colors"
                                                                     onClick={() => setIsOpen(false)}
                                                                 >

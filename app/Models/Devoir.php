@@ -15,7 +15,9 @@ class Devoir extends Model
         'group_id',
         'title',
         'description',
+        'note',
         'deadline',
+        'max_grade',
     ];
 
     protected $casts = [

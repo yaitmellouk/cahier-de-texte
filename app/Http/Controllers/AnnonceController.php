@@ -122,6 +122,29 @@ class AnnonceController extends Controller
         return redirect()->route('annonces.index')->with('success', 'Annonce published successfully.');
     }
 
+    public function show(Annonce $annonce)
+    {
+        $user = auth()->user();
+
+        // Students can only see annonces for their group or global
+        if ($user->isStudent()) {
+            if ($annonce->group_id !== null && $annonce->group_id !== $user->group_id) {
+                abort(403);
+            }
+        }
+
+        // Professors can only see their own annonces
+        if ($user->isProfessor() && $annonce->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $annonce->load('author', 'group');
+
+        return Inertia::render('Annonces/Show', [
+            'annonce' => $annonce,
+        ]);
+    }
+
     public function edit(Annonce $annonce)
     {
         $user = auth()->user();

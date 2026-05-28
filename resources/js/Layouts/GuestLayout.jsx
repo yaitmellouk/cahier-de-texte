@@ -1,6 +1,27 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
+    const { site } = usePage().props;
+    const siteName = site?.name || 'Cahier Numérique';
+    const siteLogo = site?.logo_url || null;
+    const siteInitials = siteName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
+    const LogoMark = ({ size = 'md' }) => {
+        const sizes = { sm: 'h-9 w-9 text-xs', md: 'h-10 w-10 text-sm' };
+        if (siteLogo) {
+            return (
+                <span className={`flex items-center justify-center rounded-xl bg-white border border-surface-200 overflow-hidden p-1 ${sizes[size]}`}>
+                    <img src={siteLogo} alt={siteName} className="max-h-full max-w-full object-contain" />
+                </span>
+            );
+        }
+        return (
+            <span className={`flex items-center justify-center rounded-xl bg-primary-600 font-bold text-white ${sizes[size]}`}>
+                {siteInitials}
+            </span>
+        );
+    };
+
     return (
         <div className="min-h-screen bg-surface-50 lg:grid lg:grid-cols-[minmax(420px,0.9fr)_minmax(460px,1fr)]">
             {/* Left panel */}
@@ -16,10 +37,8 @@ export default function GuestLayout({ children }) {
                 <div className="relative flex min-h-screen w-full flex-col p-12 xl:p-16">
                     <header className="flex items-center justify-between">
                         <Link href="/" className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-sm font-bold text-white">
-                                CN
-                            </span>
-                            <span className="font-semibold text-white text-lg">Cahier Numérique</span>
+                            <LogoMark size="md" />
+                            <span className="font-semibold text-white text-lg">{siteName}</span>
                         </Link>
                     </header>
 
@@ -62,10 +81,8 @@ export default function GuestLayout({ children }) {
             <main className="flex min-h-screen flex-col">
                 <header className="flex h-16 items-center justify-between border-b border-surface-200 px-5 lg:hidden">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-xs font-bold text-white">
-                            CN
-                        </span>
-                        <span className="font-semibold text-slate-900">Cahier Numérique</span>
+                        <LogoMark size="sm" />
+                        <span className="font-semibold text-slate-900">{siteName}</span>
                     </Link>
                 </header>
 
@@ -76,7 +93,7 @@ export default function GuestLayout({ children }) {
                 </div>
 
                 <footer className="flex items-center justify-between border-t border-surface-200 px-5 py-5 text-xs text-slate-400 sm:px-8">
-                    <span>&copy; {new Date().getFullYear()} Cahier Numérique</span>
+                    <span>&copy; {new Date().getFullYear()} {siteName}</span>
                     <Link href="/" className="font-medium text-primary-600 hover:text-primary-700">
                         Accueil
                     </Link>

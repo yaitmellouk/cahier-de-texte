@@ -31,7 +31,8 @@ class GroupController extends Controller
     {
         $fields = Field::all();
         $levels = Level::all();
-        $query = Group::with(['field', 'level', 'diaryEntries']);
+        $query = Group::with(['field', 'level'])
+            ->withCount('students');
         if ($request->filled('field_id')) {
             $query->where('field_id', $request->field_id);
         }
@@ -82,8 +83,23 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
-        $group->load(['field', 'level', 'diaryEntries']);
-        return Inertia::render('Groups/Show', ['group' => $group]);
+        $group->load([
+            'field',
+            'level',
+            'diaryEntries.module',
+            'students' => fn($q) => $q->select('id', 'name', 'email', 'group_id', 'profile_photo_path')->orderBy('name'),
+        ]);
+        $group->loadCount('students');
+
+        $modules = \App\Models\Module::where('field_id', $group->field_id)
+            ->where('level_id', $group->level_id)
+            ->with('professors')
+            ->get();
+
+        return Inertia::render('Groups/Show', [
+            'group' => $group,
+            'modules' => $modules,
+        ]);
     }
 
     /**
@@ -121,6 +137,19 @@ class GroupController extends Controller
      */
     public function destroy(Group $group)
     {
+        // Check for dependencies before deleting
+        $studentCount = \App\Models\User::where('group_id', $group->id)->where('role', 'student')->count();
+        if ($studentCount > 0) {
+            return back()->withErrors(['error' => "Impossible de supprimer ce groupe : {$studentCount} étudiant(s) y sont affectés."]);
+        }
+
+        $devoirCount = \App\Models\Devoir::where('group_id', $group->id)->count();
+        $leconCount = \App\Models\Lecon::where('group_id', $group->id)->count();
+        $quizCount = \App\Models\Quiz::where('group_id', $group->id)->count();
+        if ($devoirCount + $leconCount + $quizCount > 0) {
+            return back()->withErrors(['error' => 'Impossible de supprimer ce groupe : il contient des devoirs, leçons ou quiz.']);
+        }
+
         $group->delete();
         return redirect()->route('groups.index')->with('success', 'Groupe supprimé avec succès.');
     }
@@ -137,17 +166,26 @@ class GroupController extends Controller
         $fields = Field::all();
         $levels = Level::all();
 
-        // Get group IDs from diary entries by this professor
-        $groupIdsFromDiary = $user->diaryEntries()->pluck('group_id')->toArray();
+        $moduleFieldLevels = $user->modules()
+            ->select('modules.field_id', 'modules.level_id')
+            ->get()
+            ->unique(fn($module) => $module->field_id . '-' . $module->level_id);
 
-        // Get group IDs from modules taught by this professor (via diary entries)
-        $moduleIds = $user->modules()->pluck('modules.id')->toArray();
-        $groupIdsFromModules = \App\Models\DiaryEntry::whereIn('module_id', $moduleIds)->pluck('group_id')->toArray();
+        $query = Group::with(['field', 'level', 'students' => fn($q) => $q->select('id', 'name', 'email', 'group_id', 'profile_photo_path')->orderBy('name')])
+            ->withCount('students');
 
-        $groupIds = array_unique(array_merge($groupIdsFromDiary, $groupIdsFromModules));
-
-        $query = Group::with(['field', 'level'])
-            ->whereIn('id', $groupIds);
+        if ($moduleFieldLevels->isEmpty()) {
+            $query->whereRaw('1 = 0');
+        } else {
+            $query->where(function ($q) use ($moduleFieldLevels) {
+                foreach ($moduleFieldLevels as $module) {
+                    $q->orWhere(function ($sub) use ($module) {
+                        $sub->where('field_id', $module->field_id)
+                            ->where('level_id', $module->level_id);
+                    });
+                }
+            });
+        }
         if ($request->filled('field_id')) {
             $query->where('field_id', $request->field_id);
         }

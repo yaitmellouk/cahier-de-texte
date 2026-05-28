@@ -23,14 +23,12 @@ function Countdown({ deadline }) {
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
 
-export default function StudentDashboard({ auth, student, devoirs, recentLecons, annonces, stats }) {
+export default function StudentDashboard({ auth, student, devoirs, recentLecons, annonces, quizzes = [], stats }) {
     const pendingDevoirs = devoirs.filter(d => !d.is_completed && !d.is_overdue);
     const overdueDevoirs = devoirs.filter(d => !d.is_completed && d.is_overdue);
+    const urgentDevoirs = devoirs.filter(d => !d.is_completed && d.is_urgent && !d.is_overdue);
     const completionRate = stats.totalDevoirs > 0 ? Math.round((stats.completedDevoirs / stats.totalDevoirs) * 100) : 0;
 
-    const handleToggle = (devoir) => {
-        router.post(route('devoirs.toggle-complete', devoir.id), {}, { preserveScroll: true });
-    };
 
     return (
         <AuthenticatedLayout
@@ -50,6 +48,45 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
             <Head title="Mon Tableau de Bord" />
 
             <motion.div variants={container} initial="hidden" animate="show" className="space-y-8">
+
+                {/* -- Urgent deadline banner -- */}
+                {urgentDevoirs.length > 0 && (
+                    <motion.div variants={item}
+                        className="bg-danger-600 rounded-xl p-5 shadow-lg"
+                    >
+                        <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                                <svg className="w-6 h-6 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-white font-bold text-base">
+                                    Deadline imminente !
+                                </h3>
+                                <p className="text-white/80 text-sm mt-1">
+                                    {urgentDevoirs.length === 1
+                                        ? 'Un devoir doit être soumis dans moins de 24 heures !'
+                                        : `${urgentDevoirs.length} devoirs doivent être soumis dans moins de 24 heures !`
+                                    }
+                                </p>
+                                <div className="mt-3 space-y-2">
+                                    {urgentDevoirs.map(d => (
+                                        <div key={d.id} className="flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2.5">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-white font-semibold text-sm">{d.title}</p>
+                                                <p className="text-white/60 text-xs mt-0.5">{d.module?.name} — <Countdown deadline={d.deadline} /></p>
+                                            </div>
+                                            <Link href={route('devoirs.index')} className="px-3 py-1.5 bg-white text-danger-600 text-xs font-bold rounded-lg hover:bg-white/90 transition flex-shrink-0">
+                                                Soumettre
+                                            </Link>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
 
                 {/* -- Top stats row -- */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
@@ -109,6 +146,27 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
                         <p className="text-4xl font-bold text-slate-900 leading-none">{stats.pendingDevoirs}</p>
                         <p className="text-sm font-medium text-slate-500 mt-2">En attente</p>
                     </motion.div>
+
+                    {/* Quizzes */}
+                    <motion.div variants={item}
+                        className="card-hover p-6 col-span-2 lg:col-span-1"
+                    >
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="w-11 h-11 rounded-xl bg-violet-50 flex items-center justify-center">
+                                <svg className="w-5 h-5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            </div>
+                        </div>
+                        <p className="text-4xl font-bold text-slate-900 leading-none">{stats.totalQuizzes || 0}</p>
+                        <p className="text-sm font-medium text-slate-500 mt-2">Total Quizzes</p>
+                        {(stats.pendingQuizzes > 0 || stats.completedQuizzes > 0) && (
+                            <div className="flex items-center gap-3 mt-2 text-xs">
+                                <span className="text-success-600 font-medium">{stats.completedQuizzes} passé{stats.completedQuizzes > 1 ? 's' : ''}</span>
+                                {stats.pendingQuizzes > 0 && (
+                                    <span className="text-warning-600 font-medium">{stats.pendingQuizzes} en attente</span>
+                                )}
+                            </div>
+                        )}
+                    </motion.div>
                 </div>
 
                 {/* -- Main content -- */}
@@ -124,7 +182,7 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
                             >
                                 <h3 className="text-base font-bold text-danger-700 mb-3 flex items-center gap-2">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                    En retard -- {overdueDevoirs.length} devoir{overdueDevoirs.length > 1 ? 's' : ''}
+                                    En retard — {overdueDevoirs.length} devoir{overdueDevoirs.length > 1 ? 's' : ''} non soumis
                                 </h3>
                                 <div className="space-y-2">
                                     {overdueDevoirs.map(d => (
@@ -133,11 +191,12 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
                                                 <p className="font-semibold text-slate-900">{d.title}</p>
                                                 <p className="text-sm text-slate-500 mt-0.5">{d.module?.name}</p>
                                             </div>
-                                            <button onClick={() => handleToggle(d)}
-                                                className="px-4 py-2 rounded-xl text-sm font-semibold bg-danger-50 text-danger-700 hover:bg-danger-500/20 transition"
-                                            >
-                                                Marquer fait
-                                            </button>
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-danger-600 bg-danger-100">
+                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                </svg>
+                                                Expiré
+                                            </span>
                                         </div>
                                     ))}
                                 </div>
@@ -170,21 +229,21 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
                             ) : (
                                 <div className="space-y-3">
                                     {pendingDevoirs.slice(0, 5).map(d => (
-                                        <div key={d.id} className="flex items-center justify-between rounded-xl p-4 border border-surface-100 hover:bg-surface-50 transition group">
+                                        <Link key={d.id} href={route('devoirs.index')}
+                                            className="flex items-center justify-between rounded-xl p-4 border border-surface-100 hover:bg-surface-50 transition group"
+                                        >
                                             <div className="min-w-0 flex-1">
                                                 <p className="font-semibold text-slate-900">{d.title}</p>
                                                 <div className="flex items-center gap-3 mt-1 text-sm text-slate-500">
                                                     <span>{d.module?.name}</span>
-                                                    <span>.</span>
+                                                    <span>·</span>
                                                     <Countdown deadline={d.deadline} />
                                                 </div>
                                             </div>
-                                            <button onClick={() => handleToggle(d)}
-                                                className="px-4 py-2 rounded-xl text-sm font-semibold bg-success-50 text-success-700 hover:bg-success-50/80 transition opacity-0 group-hover:opacity-100"
-                                            >
-                                                Fait
-                                            </button>
-                                        </div>
+                                            <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-50 text-primary-600 opacity-0 group-hover:opacity-100 transition">
+                                                Soumettre
+                                            </span>
+                                        </Link>
                                     ))}
                                 </div>
                             )}
@@ -233,7 +292,52 @@ export default function StudentDashboard({ auth, student, devoirs, recentLecons,
                         </motion.div>
                     </div>
 
-                    <motion.div variants={item} className="lg:col-span-2">
+                    <motion.div variants={item} className="lg:col-span-2 space-y-6">
+                        {/* Quizzes widget */}
+                        {quizzes.length > 0 && (
+                            <div className="card p-6">
+                                <div className="flex items-center justify-between mb-5">
+                                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        </div>
+                                        Quizzes
+                                    </h3>
+                                    <Link href={route('quizzes.index')} className="text-sm font-semibold text-primary-600 hover:underline">
+                                        Tous
+                                    </Link>
+                                </div>
+                                <div className="space-y-3">
+                                    {quizzes.map(q => {
+                                        const done = q.my_attempt?.completed_at;
+                                        const score = q.my_attempt?.score;
+                                        const maxScore = q.my_attempt?.max_score;
+                                        return (
+                                            <div key={q.id} className={`rounded-xl p-4 border ${done ? 'border-surface-200' : 'border-primary-200 bg-primary-50'}`}>
+                                                <div className="flex items-center justify-between">
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="font-semibold text-slate-900 text-sm">{q.title}</p>
+                                                        <p className="text-xs text-slate-400 mt-0.5">{q.module?.name} . {q.questions_count} questions . {q.duration_minutes} min</p>
+                                                    </div>
+                                                    {done ? (
+                                                        <span className={`text-sm font-bold ${
+                                                            (parseFloat(score) / parseFloat(maxScore)) >= 0.5 ? 'text-success-600' : 'text-danger-600'
+                                                        }`}>
+                                                            {score}/{maxScore}
+                                                        </span>
+                                                    ) : (
+                                                        <Link href={route('quizzes.take', q.id)} className="btn-primary text-xs py-1.5 px-3">
+                                                            {q.my_attempt ? 'Continuer' : 'Passer'}
+                                                        </Link>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="card p-6 lg:sticky lg:top-24">
                             <div className="flex items-center justify-between mb-5">
                                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">

@@ -1,6 +1,7 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import PasswordInput from '@/Components/PasswordInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
@@ -74,12 +75,11 @@ export default function Register() {
 
                 <div>
                     <InputLabel htmlFor="password" value="Mot de passe" />
-                    <TextInput
+                    <PasswordInput
                         id="password"
-                        type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1.5 block w-full"
+                        className="mt-1.5"
                         autoComplete="new-password"
                         onChange={(e) => setData('password', e.target.value)}
                         required
@@ -100,12 +100,11 @@ export default function Register() {
                 <div className="relative">
                     <InputLabel htmlFor="password_confirmation" value="Confirmer le mot de passe" />
                     <div className="relative mt-1.5">
-                        <TextInput
+                        <PasswordInput
                             id="password_confirmation"
-                            type="password"
                             name="password_confirmation"
                             value={data.password_confirmation}
-                            className="block w-full pr-10"
+                            className="mt-1.5"
                             autoComplete="new-password"
                             onChange={(e) => setData('password_confirmation', e.target.value)}
                             required

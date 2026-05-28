@@ -16,7 +16,7 @@ class ModuleController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware(AdminMiddleware::class)->except('professorModules');
+        $this->middleware(AdminMiddleware::class)->except(['professorModules', 'show', 'edit', 'update', 'destroy']);
     }
 
     public function professorModules()
@@ -135,6 +135,12 @@ class ModuleController extends Controller
             'professor_ids.*' => 'exists:users,id'
         ]);
 
+        // Verify all professor_ids are actually professors
+        $invalidProfessors = User::whereIn('id', $validated['professor_ids'])->where('role', '!=', 'professor')->exists();
+        if ($invalidProfessors) {
+            return back()->withErrors(['professor_ids' => 'Tous les utilisateurs sélectionnés doivent être des professeurs.']);
+        }
+
         try {
             $module = Module::create([
                 'name' => $validated['name'],
@@ -205,6 +211,12 @@ class ModuleController extends Controller
             'professor_ids' => 'required|array',
             'professor_ids.*' => 'exists:users,id'
         ]);
+
+        // Verify all professor_ids are actually professors
+        $invalidProfessors = User::whereIn('id', $validated['professor_ids'])->where('role', '!=', 'professor')->exists();
+        if ($invalidProfessors) {
+            return back()->withErrors(['professor_ids' => 'Tous les utilisateurs sélectionnés doivent être des professeurs.']);
+        }
 
         try {
             $module->update([

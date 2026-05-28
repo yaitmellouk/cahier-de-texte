@@ -47,12 +47,14 @@ export default function LeconsIndex({ auth, lecons, modules, groups, filters }) 
                         <h1 className="text-xl font-bold text-slate-900">Lecons</h1>
                         <p className="text-sm text-slate-500 mt-0.5">{leconsList.length} lecon{leconsList.length > 1 ? 's' : ''}</p>
                     </div>
-                    <Link href={route('lecons.create')} className="btn-primary">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Nouvelle Lecon
-                    </Link>
+                    {auth.user.role !== 'admin' && (
+                        <Link href={route('lecons.create')} className="btn-primary">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Nouvelle Lecon
+                        </Link>
+                    )}
                 </div>
             }
         >
@@ -129,9 +131,11 @@ export default function LeconsIndex({ auth, lecons, modules, groups, filters }) 
                         </svg>
                     </div>
                     <p className="font-medium text-slate-500 mb-2">Aucune lecon trouvee.</p>
-                    <Link href={route('lecons.create')} className="text-primary-600 hover:text-primary-700 font-semibold text-sm mt-2 block">
-                        Publier la premiere lecon
-                    </Link>
+                    {auth.user.role !== 'admin' && (
+                        <Link href={route('lecons.create')} className="text-primary-600 hover:text-primary-700 font-semibold text-sm mt-2 block">
+                            Publier la premiere lecon
+                        </Link>
+                    )}
                 </div>
             ) : (() => {
                 /* Build grouped structure: { moduleName: { chapterName: [lecons] } } */
@@ -235,9 +239,11 @@ export default function LeconsIndex({ auth, lecons, modules, groups, filters }) 
                                                                     </div>
 
                                                                     <div className="flex flex-col gap-2 flex-shrink-0">
-                                                                        <Link href={route('lecons.edit', l.id)} className="btn-secondary btn-sm">
-                                                                            Modifier
-                                                                        </Link>
+                                                                        {auth.user.role !== 'admin' && (
+                                                                            <Link href={route('lecons.edit', l.id)} className="btn-secondary btn-sm">
+                                                                                Modifier
+                                                                            </Link>
+                                                                        )}
                                                                         <button onClick={() => setConfirmDelete(l.id)} className="btn-danger btn-sm">
                                                                             Supprimer
                                                                         </button>

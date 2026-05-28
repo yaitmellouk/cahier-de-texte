@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
+import PasswordInput from '@/Components/PasswordInput';
 
 export default function Login({ status, canResetPassword }) {
     const emailRef = useRef(null);
@@ -70,9 +71,8 @@ export default function Login({ status, canResetPassword }) {
                             </Link>
                         )}
                     </div>
-                    <input
+                    <PasswordInput
                         id="password"
-                        type="password"
                         name="password"
                         autoComplete="current-password"
                         required

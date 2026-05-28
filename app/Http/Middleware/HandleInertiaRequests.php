@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SiteSetting;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -36,14 +39,23 @@ class HandleInertiaRequests extends Middleware
 
         if ($user) {
             $unreadNotificationsCount = $user->unreadNotifications()->count();
-            
-            // Unread messages count exactly according to our structure
-            $unreadMessagesCount = \App\Models\Message::whereHas('conversation.users', function($q) use ($user) {
-                $q->where('users.id', $user->id);
-            })->where('sender_id', '!=', $user->id)
-              ->whereNull('read_at')
-              ->count();
+
+            if (Schema::hasTable('messages') && Schema::hasTable('conversation_participants')) {
+                try {
+                    $unreadMessagesCount = \App\Models\Message::join('conversation_participants', function ($join) use ($user) {
+                        $join->on('messages.conversation_id', '=', 'conversation_participants.conversation_id')
+                            ->where('conversation_participants.user_id', '=', $user->id);
+                    })
+                        ->where('messages.sender_id', '!=', $user->id)
+                        ->whereNull('messages.read_at')
+                        ->count();
+                } catch (QueryException) {
+                    $unreadMessagesCount = 0;
+                }
+            }
         }
+
+        $siteSettings = SiteSetting::allSettings();
 
         return [
             ...parent::share($request),
@@ -51,6 +63,11 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'unreadNotificationsCount' => $unreadNotificationsCount,
                 'unreadMessagesCount' => $unreadMessagesCount,
+            ],
+            'site' => [
+                'name'        => $siteSettings['site_name'] ?? 'Cahier Numérique',
+                'logo_url'    => !empty($siteSettings['logo_path']) ? asset('storage/' . $siteSettings['logo_path']) : null,
+                'favicon_url' => !empty($siteSettings['favicon_path']) ? asset('storage/' . $siteSettings['favicon_path']) : null,
             ],
         ];
     }

@@ -22,12 +22,14 @@ const Icons = {
     levels: I(<path strokeLinecap="round" strokeLinejoin="round" d="M3 17h4v-4H3v4Zm7 0h4V9h-4v8Zm7 0h4V5h-4v12Z" />),
     people: I(<><circle cx="12" cy="8" r="3.5" /><path strokeLinecap="round" strokeLinejoin="round" d="M5 20a7 7 0 0 1 14 0" /></>),
     students: I(<path strokeLinecap="round" strokeLinejoin="round" d="M12 14 2.5 9 12 4l9.5 5L12 14Zm0 0v6m-5.5-4v3a1 1 0 0 0 .55.9l5 2.5a2 2 0 0 0 1.9 0l5-2.5a1 1 0 0 0 .55-.9v-3" />),
+    quizzes: I(<><path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093" /><path strokeLinecap="round" strokeLinejoin="round" d="M12 17h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></>),
     diary: I(<><rect x="4" y="5" width="16" height="16" rx="1" /><path strokeLinecap="round" d="M4 9h16M9 3v4M15 3v4" /></>),
     logout: I(<path strokeLinecap="round" strokeLinejoin="round" d="M15 16l4-4m0 0l-4-4m4 4H8m6 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v1" />),
     messages: I(<path strokeLinecap="round" strokeLinejoin="round" d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z" />),
     menu: I(<path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />),
     close: I(<path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />),
     search: I(<path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />),
+    settings: I(<path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />),
 };
 
 const roleLabels = {
@@ -50,6 +52,7 @@ function getNavItems(role) {
             { label: 'Devoirs', icon: Icons.devoirs, href: route('devoirs.index'), active: 'devoirs.*' },
             { label: 'Leçons', icon: Icons.lecons, href: route('lecons.index'), active: 'lecons.*' },
             { label: 'Annonces', icon: Icons.annonces, href: route('annonces.index'), active: 'annonces.*' },
+            { label: 'Quizzes', icon: Icons.quizzes, href: route('quizzes.index'), active: 'quizzes.*' },
             { type: 'divider', label: 'Administration' },
             { label: 'Professeurs', icon: Icons.people, href: route('professors.index'), active: 'professors.*' },
             { label: 'Étudiants', icon: Icons.students, href: route('students.index'), active: 'students.*' },
@@ -57,17 +60,20 @@ function getNavItems(role) {
             { label: 'Groupes', icon: Icons.groups, href: route('groups.index'), active: 'groups.*' },
             { label: 'Filières', icon: Icons.fields, href: route('fields.index'), active: 'fields.*' },
             { label: 'Niveaux', icon: Icons.levels, href: route('levels.index'), active: 'levels.*' },
+            { type: 'divider', label: 'Configuration' },
+            { label: 'Paramètres', icon: Icons.settings, href: route('settings.site'), active: 'settings.*' },
         ];
     }
 
     if (role === 'professor') {
         return [
-            { label: 'Tableau de bord', icon: Icons.dashboard, href: route('professor.modules'), active: 'professor.modules' },
+            { label: 'Tableau de bord', icon: Icons.dashboard, href: route('dashboard'), active: 'dashboard' },
             { label: 'Mes groupes', icon: Icons.groups, href: route('professor.groups'), active: 'professor.groups' },
             { type: 'divider', label: 'Pédagogie' },
             { label: 'Devoirs', icon: Icons.devoirs, href: route('devoirs.index'), active: 'devoirs.*' },
             { label: 'Leçons', icon: Icons.lecons, href: route('lecons.index'), active: 'lecons.*' },
             { label: 'Annonces', icon: Icons.annonces, href: route('annonces.index'), active: 'annonces.*' },
+            { label: 'Quizzes', icon: Icons.quizzes, href: route('quizzes.index'), active: 'quizzes.*' },
             { label: 'Cahier de texte', icon: Icons.diary, href: route('diary-entries.index'), active: 'diary-entries.*' },
         ];
     }
@@ -78,6 +84,7 @@ function getNavItems(role) {
         { label: 'Mes devoirs', icon: Icons.devoirs, href: route('devoirs.index'), active: 'devoirs.*' },
         { label: 'Leçons', icon: Icons.lecons, href: route('lecons.index'), active: 'lecons.*' },
         { label: 'Annonces', icon: Icons.annonces, href: route('annonces.index'), active: 'annonces.*' },
+        { label: 'Quizzes', icon: Icons.quizzes, href: route('quizzes.index'), active: 'quizzes.*' },
     ];
 }
 
@@ -109,8 +116,11 @@ function SidebarLink({ item, collapsed }) {
 }
 
 export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
-    const unread = usePage().props.auth.unreadMessagesCount ?? 0;
+    const { auth, site } = usePage().props;
+    const user = auth.user;
+    const unread = auth.unreadMessagesCount ?? 0;
+    const siteName = site?.name || 'Cahier Numérique';
+    const siteLogo = site?.logo_url || null;
     const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && localStorage.getItem('sidebarCollapsed') === 'true');
     const [mobileOpen, setMobileOpen] = useState(false);
     const [navigating, setNavigating] = useState(false);
@@ -142,27 +152,42 @@ export default function AuthenticatedLayout({ header, children }) {
             {/* Brand */}
             <div className={`flex h-16 items-center border-b border-surface-200 ${collapsed && !isMobile ? 'justify-center px-2' : 'px-5'}`}>
                 {collapsed && !isMobile ? (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white font-bold text-sm">
-                        CN
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-3">
+                    /* Collapsed: logo icon only */
+                    siteLogo ? (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-surface-200 overflow-hidden p-1">
+                            <img src={siteLogo} alt={siteName} className="max-h-full max-w-full object-contain" />
+                        </div>
+                    ) : (
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white font-bold text-sm">
-                            CN
+                            {siteName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
                         </div>
-                        <div>
-                            <span className="text-base font-bold text-slate-900">Cahier</span>
-                            <span className="text-base font-bold text-primary-600 ml-1">Numérique</span>
-                        </div>
+                    )
+                ) : (
+                    /* Expanded: logo + site name */
+                    <div className="flex items-center gap-3 min-w-0">
+                        {siteLogo ? (
+                            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white border border-surface-200 overflow-hidden p-1">
+                                <img src={siteLogo} alt={siteName} className="max-h-full max-w-full object-contain" />
+                            </div>
+                        ) : (
+                            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white font-bold text-sm">
+                                {siteName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
+                            </div>
+                        )}
+                        <span className="text-base font-bold text-slate-900 truncate">{siteName}</span>
                     </div>
                 )}
             </div>
 
             {/* User */}
             <div className={`flex items-center gap-3 border-b border-surface-200 py-4 ${collapsed && !isMobile ? 'justify-center px-2' : 'px-5'}`}>
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700 font-semibold text-sm">
-                    {initials}
-                </div>
+                {user.profile_photo_url ? (
+                    <img src={user.profile_photo_url} alt={user.name} className="h-10 w-10 flex-shrink-0 rounded-full object-cover ring-2 ring-surface-200" />
+                ) : (
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700 font-semibold text-sm">
+                        {initials}
+                    </div>
+                )}
                 {(!collapsed || isMobile) && (
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>

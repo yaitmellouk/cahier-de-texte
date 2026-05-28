@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { AttachmentList } from '@/Components/AttachmentUpload';
+import FileViewerModal from '@/Components/FileViewerModal';
 import Pagination from '@/Components/Pagination';
 import ConfirmModal from '@/Components/ConfirmModal';
 import SelectInput from '@/Components/SelectInput';
@@ -34,7 +35,7 @@ function Completion({ completed, total }) {
     );
 }
 
-function SubmissionsPanel({ completions }) {
+function SubmissionsPanel({ completions, onViewFile }) {
     if (!completions || completions.length === 0)
         return <p className="py-6 text-center text-sm text-slate-500">Aucune soumission pour l'instant.</p>;
 
@@ -63,17 +64,28 @@ function SubmissionsPanel({ completions }) {
                     )}
 
                     {c.submission_file_url && (
-                        <a
-                            href={c.submission_file_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors"
+                        <button
+                            type="button"
+                            onClick={() => onViewFile && onViewFile({
+                                url: c.submission_file_url,
+                                original_name: c.submission_file_name || 'Fichier soumis',
+                                mime_type: c.submission_file_name?.endsWith('.pdf') ? 'application/pdf'
+                                    : c.submission_file_name?.match(/\.(jpg|jpeg|png|gif)$/i) ? 'image/' + c.submission_file_name.split('.').pop()
+                                    : c.submission_file_name?.match(/\.(mp4|webm|avi|mov)$/i) ? 'video/' + c.submission_file_name.split('.').pop()
+                                    : 'application/octet-stream',
+                                type: c.submission_file_name?.endsWith('.pdf') ? 'file'
+                                    : c.submission_file_name?.match(/\.(jpg|jpeg|png|gif)$/i) ? 'image'
+                                    : c.submission_file_name?.match(/\.(mp4|webm|avi|mov)$/i) ? 'video'
+                                    : 'file',
+                            })}
+                            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors cursor-pointer"
                         >
-                            {c.submission_file_name || 'Telecharger le fichier'}
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
-                        </a>
+                            {c.submission_file_name || 'Voir le fichier'}
+                        </button>
                     )}
 
                     {!c.submission_text && !c.submission_file_url && (
@@ -92,6 +104,7 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
     const [expanded, setExpanded] = useState({});
     const [showStudents, setShowStudents] = useState({});
     const [confirmDelete, setConfirmDelete] = useState(null);
+    const [viewerFile, setViewerFile] = useState(null);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -123,12 +136,14 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
                         <h1 className="text-xl font-bold text-slate-900">Devoirs</h1>
                         <p className="text-sm text-slate-500 mt-0.5">{devoirsList.length} devoir{devoirsList.length > 1 ? 's' : ''}</p>
                     </div>
-                    <Link href={route('devoirs.create')} className="btn-primary">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Nouveau devoir
-                    </Link>
+                    {auth.user.role !== 'admin' && (
+                        <Link href={route('devoirs.create')} className="btn-primary">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Nouveau devoir
+                        </Link>
+                    )}
                 </div>
             }
         >
@@ -193,9 +208,11 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
                         </svg>
                     </div>
                     <p className="text-slate-500 font-medium">Aucun devoir trouve.</p>
-                    <Link href={route('devoirs.create')} className="text-primary-600 hover:text-primary-700 text-sm font-semibold mt-2 inline-block">
-                        Creer le premier devoir
-                    </Link>
+                    {auth.user.role !== 'admin' && (
+                        <Link href={route('devoirs.create')} className="text-primary-600 hover:text-primary-700 text-sm font-semibold mt-2 inline-block">
+                            Creer le premier devoir
+                        </Link>
+                    )}
                 </div>
             ) : (() => {
                 /* Build grouped structure: { moduleName: { groupName: [devoirs] } } */
@@ -296,9 +313,11 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
                                                                     <div className="flex items-start justify-between gap-8 lg:flex-col lg:items-end lg:justify-start">
                                                                         <Completion completed={d.completions_count ?? 0} total={d.students_in_group ?? 0} />
                                                                         <div className="flex items-center gap-3 lg:mt-auto">
-                                                                            <Link href={route('devoirs.edit', d.id)} className="btn-secondary btn-sm">
-                                                                                Modifier
-                                                                            </Link>
+                                                                            {auth.user.role !== 'admin' && (
+                                                                                <Link href={route('devoirs.edit', d.id)} className="btn-secondary btn-sm">
+                                                                                    Modifier
+                                                                                </Link>
+                                                                            )}
                                                                             <button onClick={() => setConfirmDelete(d.id)} className="btn-danger btn-sm">
                                                                                 Supprimer
                                                                             </button>
@@ -321,7 +340,7 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
                                                                                 {d.completions_count ?? 0} / {d.students_in_group ?? 0}
                                                                             </span>
                                                                         </div>
-                                                                        <SubmissionsPanel completions={d.completions} />
+                                                                        <SubmissionsPanel completions={d.completions} onViewFile={setViewerFile} />
                                                                     </div>
                                                                 )}
                                                             </div>
@@ -356,6 +375,7 @@ export default function DevoirsIndex({ auth, devoirs, modules, groups, filters }
                 }}
                 onCancel={() => setConfirmDelete(null)}
             />
+            <FileViewerModal attachment={viewerFile} onClose={() => setViewerFile(null)} />
         </AuthenticatedLayout>
     );
 }

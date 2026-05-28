@@ -70,10 +70,18 @@ class DevoirController extends Controller
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        $devoirs = $query->orderByDesc('deadline')->get()->map(function ($devoir) {
-            $devoir->students_in_group = User::where('group_id', $devoir->group_id)
-                ->where('role', 'student')
-                ->count();
+        $devoirs = $query->orderByDesc('deadline')->get();
+
+        // Pre-load student counts per group to avoid N+1
+        $groupIds = $devoirs->pluck('group_id')->unique()->filter();
+        $studentCounts = User::where('role', 'student')
+            ->whereIn('group_id', $groupIds)
+            ->selectRaw('group_id, count(*) as count')
+            ->groupBy('group_id')
+            ->pluck('count', 'group_id');
+
+        $devoirs = $devoirs->map(function ($devoir) use ($studentCounts) {
+            $devoir->students_in_group = $studentCounts[$devoir->group_id] ?? 0;
             $hours = now()->diffInHours($devoir->deadline, false);
             $devoir->is_overdue     = $devoir->deadline->isPast();
             $devoir->is_approaching = !$devoir->is_overdue && $hours <= 48;
@@ -97,7 +105,7 @@ class DevoirController extends Controller
     public function create()
     {
         $user = auth()->user();
-        if ($user->isStudent()) abort(403);
+        if ($user->isStudent() || $user->isAdmin()) abort(403);
 
         $modules = $user->isAdmin()
             ? Module::with('field', 'level')->orderBy('name')->get()
@@ -130,14 +138,16 @@ class DevoirController extends Controller
     public function store(Request $request)
     {
         $user = auth()->user();
-        if ($user->isStudent()) abort(403);
+        if ($user->isStudent() || $user->isAdmin()) abort(403);
 
         $request->validate([
             'module_id'     => 'required|exists:modules,id',
             'group_id'      => 'required|exists:groups,id',
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
+            'note'          => 'nullable|string|max:2000',
             'deadline'      => 'required|date|after:now',
+            'max_grade'     => 'nullable|numeric|min:1|max:999',
             'attachments'   => 'nullable|array',
             'attachments.*' => 'file|max:51200|mimes:pdf,doc,docx,jpg,jpeg,png,gif,mp4,webm,avi,mov,ppt,pptx,xls,xlsx,zip',
         ]);
@@ -163,7 +173,9 @@ class DevoirController extends Controller
             'group_id'    => $request->group_id,
             'title'       => $request->title,
             'description' => $request->description,
+            'note'        => $request->note,
             'deadline'    => $request->deadline,
+            'max_grade'   => $request->max_grade,
         ]);
 
         $this->storeAttachments($request, $devoir, 'devoirs');
@@ -200,7 +212,7 @@ class DevoirController extends Controller
     public function edit(Devoir $devoir)
     {
         $user = auth()->user();
-        if ($user->isStudent()) abort(403);
+        if ($user->isStudent() || $user->isAdmin()) abort(403);
 
         if ($user->isProfessor() && $devoir->user_id !== $user->id) {
             abort(403);
@@ -224,7 +236,7 @@ class DevoirController extends Controller
     public function update(Request $request, Devoir $devoir)
     {
         $user = auth()->user();
-        if ($user->isStudent()) abort(403);
+        if ($user->isStudent() || $user->isAdmin()) abort(403);
 
         if ($user->isProfessor() && $devoir->user_id !== $user->id) {
             abort(403);
@@ -235,7 +247,9 @@ class DevoirController extends Controller
             'group_id'      => 'required|exists:groups,id',
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
-            'deadline'      => 'required|date',
+            'note'          => 'nullable|string|max:2000',
+            'deadline'      => 'required|date|after_or_equal:today',
+            'max_grade'     => 'nullable|numeric|min:1|max:999',
             'attachments'   => 'nullable|array',
             'attachments.*' => 'file|max:51200|mimes:pdf,doc,docx,jpg,jpeg,png,gif,mp4,webm,avi,mov,ppt,pptx,xls,xlsx,zip',
         ]);
@@ -253,7 +267,7 @@ class DevoirController extends Controller
             }
         }
 
-        $devoir->update($request->only('module_id', 'group_id', 'title', 'description', 'deadline'));
+        $devoir->update($request->only('module_id', 'group_id', 'title', 'description', 'note', 'deadline', 'max_grade'));
 
         $this->storeAttachments($request, $devoir, 'devoirs');
 
@@ -294,11 +308,20 @@ class DevoirController extends Controller
             abort(403);
         }
 
+        // Block toggling after deadline
+        if ($devoir->deadline->isPast()) {
+            return back()->withErrors(['deadline' => 'La date limite est dépassée.']);
+        }
+
         $completion = DevoirCompletion::where('devoir_id', $devoir->id)
             ->where('user_id', $user->id)
             ->first();
 
         if ($completion) {
+            // Don't allow untoggling if there's a submission or grade
+            if ($completion->submission_text || $completion->submission_file || $completion->graded_at) {
+                return back()->withErrors(['submission' => 'Vous avez déjà soumis un travail. Utilisez "Retirer la soumission" à la place.']);
+            }
             $completion->delete();
             $message = 'Devoir marqué en attente.';
         } else {
@@ -323,6 +346,11 @@ class DevoirController extends Controller
 
         if (!$user->isStudent()) abort(403);
         if ($devoir->group_id !== $user->group_id) abort(403);
+
+        // Block submissions after deadline
+        if ($devoir->deadline->isPast()) {
+            return back()->withErrors(['deadline' => 'La date limite est dépassée. Vous ne pouvez plus soumettre ce devoir.']);
+        }
 
         $request->validate([
             'submission_text' => 'nullable|string|max:5000',
@@ -363,11 +391,22 @@ class DevoirController extends Controller
     {
         $user = auth()->user();
         if (!$user->isStudent()) abort(403);
+        if ($devoir->group_id !== $user->group_id) abort(403);
+
+        // Block retraction after deadline
+        if ($devoir->deadline->isPast()) {
+            return back()->withErrors(['deadline' => 'La date limite est dépassée. Vous ne pouvez plus retirer votre soumission.']);
+        }
 
         $completion = DevoirCompletion::where('devoir_id', $devoir->id)
             ->where('user_id', $user->id)->first();
 
         if ($completion) {
+            // Block retraction if already graded
+            if ($completion->graded_at) {
+                return back()->withErrors(['grade' => 'Votre soumission a déjà été notée. Vous ne pouvez plus la retirer.']);
+            }
+
             if ($completion->submission_file) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($completion->submission_file);
             }
@@ -386,6 +425,7 @@ class DevoirController extends Controller
         if (!$devoir) abort(404);
 
         $user = auth()->user();
+        if ($user->isStudent()) abort(403);
 
         if ($user->isProfessor() && $devoir->user_id !== $user->id) {
             abort(403);
@@ -395,6 +435,38 @@ class DevoirController extends Controller
         $attachment->delete();
 
         return back()->with('success', 'Pièce jointe supprimée.');
+    }
+
+    /**
+     * Professor grades a student's submission.
+     */
+    public function grade(Request $request, DevoirCompletion $completion)
+    {
+        $user = auth()->user();
+        if ($user->isStudent()) abort(403);
+
+        $devoir = $completion->devoir;
+        if ($user->isProfessor() && $devoir->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $maxGrade = $devoir->max_grade ?? 20;
+
+        $request->validate([
+            'grade'    => "required|numeric|min:0|max:{$maxGrade}",
+            'feedback' => 'nullable|string|max:2000',
+        ]);
+
+        $completion->update([
+            'grade'     => $request->grade,
+            'feedback'  => $request->feedback,
+            'graded_at' => now(),
+        ]);
+
+        // Notify the student
+        $completion->student->notify(new \App\Notifications\DevoirGradedNotification($completion));
+
+        return back()->with('success', 'Note attribuée avec succès.');
     }
 
     // ─── Helpers ────────────────────────────────────────────────────────────────

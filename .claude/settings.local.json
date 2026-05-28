@@ -19,7 +19,20 @@
       "Bash(curl -s \"https://illustrations.popsy.co/green/taking-notes.svg\" -o public/images/hero-cahier.svg)",
       "Bash(curl -s \"https://illustrations.popsy.co/green/studying.svg\" -o public/images/hero-studying.svg)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\YOUSSEF\\\\OneDrive\\\\Bureau\\\\cahier-de-texte-LARAVEL\\\\cahier-de-texte-LARAVEL\\\\resources\\\\js\\\\Components\" -Filter \"*.jsx\")",
-      "Bash(Select-Object Name)"
+      "Bash(Select-Object Name)",
+      "Bash(python -c ' *)",
+      "Bash(composer require *)",
+      "Bash(php -r ' *)",
+      "Bash(php -i)",
+      "Bash(findstr /i \"upload_max_filesize post_max_size\")",
+      "Bash(findstr \"upload_max_filesize\")",
+      "Bash(findstr \"post_max_size\")",
+      "Bash(php -l app/Http/Controllers/SiteSettingsController.php)",
+      "Bash(php -l app/Http/Controllers/AnnonceController.php)",
+      "Bash(php -l app/Http/Controllers/DevoirController.php)",
+      "Bash(php -l app/Http/Controllers/QuizController.php)",
+      "Bash(php -l app/Http/Controllers/MessageController.php)",
+      "Bash(git add *)"
     ]
   }
 }

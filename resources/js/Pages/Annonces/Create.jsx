@@ -13,7 +13,7 @@ export default function AnnonceCreate({ auth, groups }) {
         content: '',
         group_id: '',
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const submit = (e) => {
         e.preventDefault();
@@ -77,6 +77,7 @@ export default function AnnonceCreate({ auth, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

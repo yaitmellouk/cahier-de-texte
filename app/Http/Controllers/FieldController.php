@@ -59,7 +59,12 @@ class FieldController extends Controller
      */
     public function show(Field $field)
     {
-        $field->load(['groups', 'modules']);
+        $field->load([
+            'groups.level',
+            'groups.students',
+            'modules.level',
+            'modules.professors',
+        ]);
         return Inertia::render('Fields/Show', ['field' => $field]);
     }
 
@@ -91,6 +96,11 @@ class FieldController extends Controller
      */
     public function destroy(Field $field)
     {
+        // Check for dependencies
+        if ($field->modules()->exists() || $field->groups()->exists()) {
+            return back()->withErrors(['error' => 'Impossible de supprimer cette filière : elle contient des modules ou des groupes.']);
+        }
+
         $field->delete();
         return redirect()->route('fields.index')->with('success', 'Filière supprimée avec succès.');
     }

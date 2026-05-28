@@ -6,6 +6,16 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+        <!-- Favicon -->
+        @php
+            $faviconPath = \App\Models\SiteSetting::get('favicon_path');
+        @endphp
+        @if($faviconPath)
+            <link rel="icon" href="{{ asset('storage/' . $faviconPath) }}" type="image/png">
+        @else
+            <link rel="icon" href="{{ asset('favicon.ico') }}">
+        @endif
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

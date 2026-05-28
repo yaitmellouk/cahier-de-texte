@@ -4,6 +4,7 @@ import useWarnOnUnsavedChanges from '@/Hooks/useWarnOnUnsavedChanges';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import PasswordInput from '@/Components/PasswordInput';
 import InputError from '@/Components/InputError';
 import SelectInput from '@/Components/SelectInput';
 
@@ -15,7 +16,7 @@ export default function StudentCreate({ auth, groups }) {
         password_confirmation: '',
         group_id: '',
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const submit = (e) => {
         e.preventDefault();
@@ -67,12 +68,12 @@ export default function StudentCreate({ auth, groups }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <InputLabel htmlFor="password" value="Mot de passe *" />
-                            <TextInput id="password" type="password" value={data.password} onChange={e => setData('password', e.target.value)} className="mt-1 block w-full" required />
+                            <PasswordInput id="password" value={data.password} onChange={e => setData('password', e.target.value)} className="mt-1" required />
                             <InputError message={errors.password} className="mt-1" />
                         </div>
                         <div>
                             <InputLabel htmlFor="password_confirmation" value="Confirmer *" />
-                            <TextInput id="password_confirmation" type="password" value={data.password_confirmation} onChange={e => setData('password_confirmation', e.target.value)} className="mt-1 block w-full" required />
+                            <PasswordInput id="password_confirmation" value={data.password_confirmation} onChange={e => setData('password_confirmation', e.target.value)} className="mt-1" required />
                         </div>
                     </div>
 
@@ -84,6 +85,7 @@ export default function StudentCreate({ auth, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

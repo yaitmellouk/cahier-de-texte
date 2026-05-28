@@ -13,7 +13,7 @@ export default function AnnonceEdit({ auth, annonce, groups }) {
         content: annonce.content,
         group_id: annonce.group_id || '',
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const submit = (e) => {
         e.preventDefault();
@@ -66,6 +66,7 @@ export default function AnnonceEdit({ auth, annonce, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

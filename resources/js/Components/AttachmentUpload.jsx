@@ -4,17 +4,17 @@ import FileViewerModal from '@/Components/FileViewerModal';
 
 const fileIcon = (type, mime) => {
     if (type === 'video') return (
-        <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
     );
     if (type === 'image') return (
-        <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-5 h-5 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
     );
     return (
-        <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
     );
@@ -36,25 +36,25 @@ export function AttachmentList({ attachments, onDelete, readOnly = false }) {
         <>
             <div className="space-y-2">
                 {attachments.map(att => (
-                    <div key={att.id} className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 group hover:border-blue-200 hover:bg-blue-50/30 transition-all">
+                    <div key={att.id} className="flex items-center justify-between bg-surface-50 border border-surface-200 rounded-lg px-3 py-2 group hover:border-primary-200 hover:bg-primary-50/30 transition-all">
                         <div className="flex items-center gap-2 min-w-0">
                             {fileIcon(att.type, att.mime_type)}
                             <div className="min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setViewerAttachment(att)}
-                                    className="text-sm font-medium text-gray-700 hover:text-blue-600 truncate block text-left transition-colors"
+                                    className="text-sm font-medium text-slate-700 hover:text-primary-600 truncate block text-left transition-colors"
                                 >
                                     {att.original_name}
                                 </button>
-                                {att.size && <span className="text-xs text-gray-400">{formatSize(att.size)}</span>}
+                                {att.size && <span className="text-xs text-slate-400">{formatSize(att.size)}</span>}
                             </div>
                         </div>
                         <div className="flex items-center gap-1">
                             <button
                                 type="button"
                                 onClick={() => setViewerAttachment(att)}
-                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-md transition-colors"
                                 title="Aperçu"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +64,7 @@ export function AttachmentList({ attachments, onDelete, readOnly = false }) {
                             </button>
                             {!readOnly && onDelete && (
                                 <button type="button" onClick={() => onDelete(att.id)}
-                                    className="ml-1 text-gray-300 hover:text-red-500 transition flex-shrink-0">
+                                    className="ml-1 text-slate-300 hover:text-danger-500 transition flex-shrink-0">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
@@ -92,11 +92,11 @@ export function AttachmentVideoPreview({ attachments }) {
         <>
             <div className="space-y-4 mt-3">
                 {videos.map(v => (
-                    <div key={v.id} className="rounded-xl overflow-hidden border border-gray-200 bg-black relative group cursor-pointer"
+                    <div key={v.id} className="rounded-xl overflow-hidden border border-surface-200 bg-black relative group cursor-pointer"
                          onClick={() => setViewerAttachment(v)}>
-                        <p className="text-xs text-white/70 px-3 py-1.5 bg-gray-900 truncate flex items-center justify-between">
+                        <p className="text-xs text-white/70 px-3 py-1.5 bg-slate-900 truncate flex items-center justify-between">
                             {v.original_name}
-                            <span className="text-xs text-white/40 group-hover:text-blue-400 transition-colors">
+                            <span className="text-xs text-white/40 group-hover:text-primary-400 transition-colors">
                                 Cliquer pour agrandir
                             </span>
                         </p>
@@ -109,7 +109,6 @@ export function AttachmentVideoPreview({ attachments }) {
                             <source src={v.url} type={v.mime_type || 'video/mp4'} />
                             Votre navigateur ne supporte pas la lecture vidéo.
                         </video>
-                        {/* Expand overlay on hover */}
                         <div className="absolute top-10 right-2 p-2 bg-black/60 rounded-lg text-white/80 opacity-0 group-hover:opacity-100 transition-opacity"
                              onClick={(e) => { e.stopPropagation(); setViewerAttachment(v); }}>
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,16 +173,16 @@ export default function AttachmentUpload({ onChange, accept, multiple = true, pr
                 onDrop={onDrop}
                 onClick={() => inputRef.current.click()}
                 className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-                    dragging ? 'border-blue-400 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+                    dragging ? 'border-primary-400 bg-primary-50' : 'border-surface-200 hover:border-primary-300 hover:bg-surface-50'
                 }`}
             >
-                <svg className="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                 </svg>
-                <p className="text-sm text-gray-500">
-                    <span className="text-blue-600 font-semibold">Cliquer pour choisir</span> ou glisser-déposer
+                <p className="text-sm text-slate-500">
+                    <span className="text-primary-600 font-semibold">Cliquer pour choisir</span> ou glisser-déposer
                 </p>
-                <p className="text-xs text-gray-400 mt-1">PDF, Word, Images, Vidéos (MP4), ZIP — max 50 MB chacun</p>
+                <p className="text-xs text-slate-400 mt-1">PDF, Word, Images, Vidéos (MP4), ZIP — max 50 MB chacun</p>
                 <input
                     ref={inputRef}
                     type="file"
@@ -202,24 +201,24 @@ export default function AttachmentUpload({ onChange, accept, multiple = true, pr
                         const isImage = file.type.startsWith('image/');
                         const type = isVideo ? 'video' : isImage ? 'image' : 'file';
                         return (
-                            <div key={idx} className="flex items-center justify-between bg-blue-50/50 border border-blue-100 rounded-lg p-2.5 hover:bg-blue-50 transition group">
+                            <div key={idx} className="flex items-center justify-between bg-primary-50/50 border border-primary-100 rounded-lg p-2.5 hover:bg-primary-50 transition group">
                                 <div className="flex items-center gap-3 min-w-0">
                                     {isImage && file.previewUrl ? (
-                                        <div className="w-10 h-10 rounded-md overflow-hidden flex-shrink-0 border border-blue-200 bg-white shadow-sm">
+                                        <div className="w-10 h-10 rounded-md overflow-hidden flex-shrink-0 border border-primary-200 bg-white shadow-sm">
                                             <img src={file.previewUrl} alt="preview" className="w-full h-full object-cover" />
                                         </div>
                                     ) : (
-                                        <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-white rounded-md border border-blue-100 shadow-sm">
+                                        <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-white rounded-md border border-primary-100 shadow-sm">
                                             {fileIcon(type, file.type)}
                                         </div>
                                     )}
                                     <div className="min-w-0">
-                                        <span className="text-sm font-semibold text-gray-700 truncate block">{file.name}</span>
-                                        <span className="text-xs text-gray-500">{formatSize(file.size)}</span>
+                                        <span className="text-sm font-semibold text-slate-700 truncate block">{file.name}</span>
+                                        <span className="text-xs text-slate-500">{formatSize(file.size)}</span>
                                     </div>
                                 </div>
                                 <button type="button" onClick={() => removeFile(idx)}
-                                    className="ml-3 p-1.5 rounded-md text-gray-400 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 transition flex-shrink-0"
+                                    className="ml-3 p-1.5 rounded-md text-slate-400 opacity-0 group-hover:opacity-100 hover:text-danger-500 hover:bg-danger-50 transition flex-shrink-0"
                                     aria-label="Supprimer"
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -231,12 +230,12 @@ export default function AttachmentUpload({ onChange, accept, multiple = true, pr
                     })}
                 </div>
             )}
-            
+
             {/* Upload Progress Bar */}
             {progress && (
-                <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden relative">
-                    <div 
-                        className="bg-brand-primary h-1.5 rounded-full transition-all duration-300 ease-out" 
+                <div className="w-full bg-surface-100 rounded-full h-1.5 mt-2 overflow-hidden relative">
+                    <div
+                        className="bg-primary-600 h-1.5 rounded-full transition-all duration-300 ease-out"
                         style={{ width: `${progress.percentage}%` }}
                     />
                 </div>

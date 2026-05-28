@@ -14,10 +14,15 @@ class DevoirCompletion extends Model
         'submission_text',
         'submission_file',
         'submission_file_name',
+        'grade',
+        'feedback',
+        'graded_at',
     ];
 
     protected $casts = [
         'completed_at' => 'datetime',
+        'graded_at' => 'datetime',
+        'grade' => 'decimal:2',
     ];
 
     protected $appends = ['submission_file_url'];

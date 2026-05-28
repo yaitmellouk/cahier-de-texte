@@ -4,6 +4,7 @@ import useWarnOnUnsavedChanges from '@/Hooks/useWarnOnUnsavedChanges';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import PasswordInput from '@/Components/PasswordInput';
 import InputError from '@/Components/InputError';
 import SelectInput from '@/Components/SelectInput';
 
@@ -15,7 +16,7 @@ export default function StudentEdit({ auth, student, groups }) {
         password: '',
         password_confirmation: '',
     });
-    useWarnOnUnsavedChanges(isDirty);
+    const { UnsavedModal } = useWarnOnUnsavedChanges(isDirty);
 
     const submit = (e) => {
         e.preventDefault();
@@ -64,13 +65,13 @@ export default function StudentEdit({ auth, student, groups }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <InputLabel htmlFor="password" value="Nouveau mot de passe" />
-                            <TextInput id="password" type="password" value={data.password} onChange={e => setData('password', e.target.value)} className="mt-1 block w-full" />
+                            <PasswordInput id="password" value={data.password} onChange={e => setData('password', e.target.value)} className="mt-1" />
                             <p className="text-xs text-slate-400 mt-1">Laisser vide pour ne pas changer</p>
                             <InputError message={errors.password} className="mt-1" />
                         </div>
                         <div>
                             <InputLabel htmlFor="password_confirmation" value="Confirmer" />
-                            <TextInput id="password_confirmation" type="password" value={data.password_confirmation} onChange={e => setData('password_confirmation', e.target.value)} className="mt-1 block w-full" />
+                            <PasswordInput id="password_confirmation" value={data.password_confirmation} onChange={e => setData('password_confirmation', e.target.value)} className="mt-1" />
                         </div>
                     </div>
                     <div className="flex items-center gap-3 pt-2">
@@ -81,6 +82,7 @@ export default function StudentEdit({ auth, student, groups }) {
                     </div>
                 </form>
             </div>
+            <UnsavedModal />
         </AuthenticatedLayout>
     );
 }

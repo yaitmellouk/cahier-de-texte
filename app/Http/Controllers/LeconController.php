@@ -121,6 +121,7 @@ class LeconController extends Controller
             'chapter' => 'nullable|string|max:100',
             'attachments' => 'nullable|array',
             'attachments.*' => 'file|max:102400|mimes:pdf,doc,docx,jpg,jpeg,png,gif,mp4,webm,avi,mov,ppt,pptx,xls,xlsx,zip',
+            'recorded_video' => 'nullable|file|max:204800|mimetypes:video/webm,video/mp4,video/avi,video/quicktime,video/x-matroska',
         ]);
 
         if ($user->isProfessor()) {
@@ -145,6 +146,19 @@ class LeconController extends Controller
             'content' => $request->content,
             'chapter' => $request->chapter,
         ]);
+
+        // Handle recorded video
+        if ($request->hasFile('recorded_video')) {
+            $file = $request->file('recorded_video');
+            $path = $file->store('attachments/lecons', 'public');
+            $lecon->attachments()->create([
+                'original_name' => 'Video enregistree - ' . now()->format('d-m-Y H:i') . '.webm',
+                'path'          => $path,
+                'mime_type'     => $file->getMimeType(),
+                'size'          => $file->getSize(),
+                'type'          => 'video',
+            ]);
+        }
 
         $this->storeAttachments($request, $lecon);
 
